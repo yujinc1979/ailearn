@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시제품 A · 나의 서재 — AI 학습 사이트</title>
+<style>
+  :root { --paper: #f6f1e7; --card: #fffdf8; --ink: #2b2620; --muted: #7a6f62; --line: #e3d9c6; --accent: #7a4b2a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1.6; }
+  .serif { font-family: "Batang", "Nanum Myeongjo", Georgia, serif; }
+  a { color: inherit; }
+  header { border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .bar { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .logo { font-size: 20px; font-weight: 700; text-decoration: none; letter-spacing: -.02em; }
+  .logo small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  nav a { text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); }
+  nav a.on, nav a:hover { background: var(--ink); color: var(--paper); }
+  main { padding: 36px 0 80px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 21px; margin: 36px 0 14px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .quote { font-size: 22px; line-height: 1.5; margin: 6px 0 14px; }
+  .btn { display: inline-block; border: 0; background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 15px; cursor: pointer; text-decoration: none; font-family: inherit; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+  .book { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 4px 12px 12px 4px; padding: 18px 16px 16px 24px; text-decoration: none; min-height: 210px; display: flex; flex-direction: column; box-shadow: 0 2px 0 var(--line); transition: transform .15s; }
+  .book:hover { transform: translateY(-3px); }
+  .book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px 0 0 4px; background: var(--c); }
+  .book .area { font-size: 12px; color: var(--c); font-weight: 700; }
+  .book h3 { font-size: 17px; margin: 6px 0 4px; line-height: 1.35; }
+  .book .by { font-size: 13px; color: var(--muted); }
+  .book .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .stars { color: #c08a2c; letter-spacing: 1px; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 16px; margin-bottom: 26px; }
+  .sum-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 4px 14px 14px 4px; padding: 18px 18px 16px 26px; text-decoration: none; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 0 var(--line); transition: transform .15s; }
+  .sum-card:hover { transform: translateY(-3px); }
+  .sum-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px 0 0 4px; background: var(--c); }
+  .sum-card .label { margin: 0; }
+  .sum-card b { font-size: 32px; line-height: 1.2; }
+  .sum-card > span:last-of-type { font-size: 13px; color: var(--muted); }
+  .sum-card .bar-wrap { margin-top: 6px; }
+  .quote-card p { font-size: 18px; line-height: 1.5; margin: 2px 0; }
+  .shelf-row { margin-bottom: 30px; }
+  .shelf-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+  .shelf-head h2 { margin: 0; font-size: 20px; }
+  .shelf-head a { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .book.add { --c: var(--line); border-style: dashed; background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--muted); font-family: inherit; font-size: 14px; cursor: pointer; min-height: 210px; }
+  .book.add span { font-size: 28px; line-height: 1; }
+  @media (max-width: 760px) { .summary { grid-template-columns: 1fr 1fr; } .quote-card { grid-column: 1 / -1; } }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tabs button { border: 1px solid var(--line); background: var(--card); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--ink); }
+  .tabs button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .search { width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: var(--card); margin-bottom: 14px; font-family: inherit; }
+  .open-book { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .page { padding: 28px; }
+  .page + .page { border-left: 1px dashed var(--line); background: #fdf9f0; }
+  .label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .08em; margin: 18px 0 6px; }
+  .label:first-child { margin-top: 0; }
+  .ai { display: inline-block; font-size: 11px; background: var(--accent); color: #fff; padding: 1px 7px; border-radius: 4px; margin-left: 6px; letter-spacing: 0; }
+  ol, ul { padding-left: 20px; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #efe6d4; }
+  pre { background: #2b2620; color: #f6f1e7; padding: 14px; border-radius: 8px; font-size: 13px; overflow: auto; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .choices button { text-align: left; border: 1px solid var(--line); background: #fff; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px; }
+  .choices button.right { background: #e3f1df; border-color: #8cbf84; }
+  .choices button.wrong { background: #f6e0dc; border-color: #d39a8f; }
+  .explain { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .bar-wrap { height: 8px; background: #efe6d4; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .goal { margin-bottom: 18px; }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .week { border-top: 3px solid var(--line); padding-top: 8px; font-size: 14px; }
+  .week.done { border-color: var(--accent); }
+  .week b { display: block; font-size: 12px; color: var(--muted); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .big { font-size: 34px; font-weight: 700; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal div { aspect-ratio: 1; border-radius: 4px; background: #efe6d4; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .row .name { width: 90px; }
+  .row .bar-wrap { flex: 1; }
+  .proto { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--paper); font-size: 12px; padding: 6px 12px; border-radius: 99px; text-decoration: none; }
+  @media (max-width: 760px) {
+    .hero, .open-book, .grid3 { grid-template-columns: 1fr; }
+    .page + .page { border-left: 0; border-top: 1px dashed var(--line); }
+    .weeks, .choices { grid-template-columns: 1fr 1fr; }
+    nav { display: none; }
+    .mnav { display: flex !important; }
+    h1 { font-size: 27px; }
+  }
+  .mnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line); justify-content: space-around; padding: 8px 0; z-index: 5; }
+  .mnav a { text-decoration: none; font-size: 12px; color: var(--muted); }
+  .mnav a.on { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo serif" href="#/">나의 서재<small>읽고, 배우고, 내 것으로</small></a>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="mnav" id="mnav"></div>
+<a class="proto" href="../prototypes.html">시제품 A · 서재형 ↩</a>
+
+<script src="../assets/data.js"></script>
+<script>
+const L = LEARN, E = L.esc;
+const MENU = [["#/", "서재"], ["#/review", "오늘의 복습"], ["#/roadmap", "로드맵"], ["#/stats", "기록판"]];
+const stars = n => n ? "★".repeat(n) + "☆".repeat(5 - n) : "";
+
+function bookCard(it) {
+  const a = L.area(it.area);
+  return `<a class="book" style="--c:${a.color}" href="#/note/${it.id}">
+    <span class="area">${a.name}</span>
+    <h3 class="serif">${E(it.title)}</h3>
+    <span class="by">${E(it.by)}</span>
+    <div class="foot"><span>${it.status}</span><span class="stars">${stars(it.rating)}</span></div></a>`;
+}
+
+const pages = {
+  // 홈 = 서재: 요약 카드 3장 + 분야별 책장(카드)
+  home(q) {
+    const area = q.get("area") || "", text = (q.get("q") || "").toLowerCase();
+    const due = L.dueCards().length, pick = ITEMS[0];
+    const g = [...GOALS].sort((a, b) => L.goalPct(b) - L.goalPct(a))[0];
+    const list = ITEMS.filter(it => (!area || it.area === area) &&
+      (!text || (it.title + it.tags.join(" ") + it.memo).toLowerCase().includes(text)));
+    const shelves = area || text
+      ? `<div class="shelf">${list.map(bookCard).join("") || '<p class="sub">찾는 기록이 없어요.</p>'}</div>`
+      : AREAS.map(a => { const its = ITEMS.filter(i => i.area === a.id); return `
+          <div class="shelf-row">
+            <div class="shelf-head"><span class="dot" style="background:${a.color}"></span><h2 class="serif">${a.name}</h2>
+              <span class="sub" style="margin:0">${its.length}개</span><a href="#/?area=${a.id}">모두 보기 →</a></div>
+            <div class="shelf">${its.map(bookCard).join("")}
+              <button class="book add" data-add="${a.id}"><span>＋</span>새 기록 꽂기</button></div>
+          </div>`; }).join("");
+    return `<h1 class="serif">나의 서재</h1>
+      <p class="sub">${ITEMS.length}개의 배움이 꽂혀 있어요 · 연속 학습 ${L.streak()}일째</p>
+      <div class="summary">
+        <a class="sum-card" href="#/review" style="--c:#7a4b2a">
+          <span class="label">오늘의 복습</span><b class="serif">${due}장</b><span>지금 시작하기 →</span></a>
+        <a class="sum-card" href="#/roadmap" style="--c:${L.area(g.area).color}">
+          <span class="label">가장 앞선 목표</span><b class="serif">${L.goalPct(g)}%</b><span>${E(g.title)}</span>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${L.goalPct(g)}%;background:${L.area(g.area).color}"></div></div></a>
+        <a class="sum-card quote-card" href="#/note/${pick.id}" style="--c:${L.area(pick.area).color}">
+          <span class="label">오늘 다시 떠올릴 문장</span><p class="serif">“${E(pick.summary[0])}”</p><span>— ${E(pick.title)}</span></a>
+      </div>
+      <input class="search" id="search" placeholder="제목, 태그, 메모로 찾기" value="${E(q.get("q") || "")}">
+      <div class="tabs">${[{ id: "", name: "전체" }, ...AREAS].map(a =>
+        `<button class="${a.id === area ? "on" : ""}" data-area="${a.id}">${a.name}</button>`).join("")}</div>
+      ${shelves}`;
+  },
+  library(q) { return pages.home(q); },
+  note(q, id) {
+    const it = L.item(id); if (!it) return "<p>기록을 찾을 수 없어요.</p>";
+    const a = L.area(it.area);
+    return `<p class="sub"><a href="#/?area=${a.id}">← ${a.name}</a></p>
+      <h1 class="serif">${E(it.title)}</h1>
+      <p class="sub">${E(it.by)} · ${it.date} · ${it.status} <span class="stars">${stars(it.rating)}</span>
+        ${it.dday ? ` · 시험까지 D-${L.ddays(it.dday)}` : ""}</p>
+      <div class="open-book">
+        <div class="page">
+          <div class="label">나의 기록</div>
+          <p class="serif" style="font-size:17px">${E(it.memo)}</p>
+          ${it.examples ? `<div class="label">예문</div><ul>${it.examples.map(x => `<li>${E(x)}</li>`).join("")}</ul>` : ""}
+          ${it.code ? `<div class="label">실습 코드</div><pre>${E(it.code)}</pre>` : ""}
+          ${it.checklist ? `<div class="label">연습 체크리스트</div><ul>${it.checklist.map(c => `<li>${c.done ? "✔" : "○"} ${E(c.t)}</li>`).join("")}</ul>` : ""}
+          <div class="label">태그</div><div class="chips">${it.tags.map(t => `<span class="chip">#${E(t)}</span>`).join("")}</div>
+        </div>
+        <div class="page">
+          <div class="label">3줄 요약<span class="ai">AI</span></div>
+          <ol>${it.summary.map(s => `<li>${E(s)}</li>`).join("")}</ol>
+          <div class="label">핵심 개념<span class="ai">AI</span></div>
+          <div class="chips">${it.concepts.map(c => `<span class="chip">${E(c)}</span>`).join("")}</div>
+          <div class="label">내 삶에 적용하기<span class="ai">AI</span></div>
+          <p>${E(it.apply)}</p>
+          <div class="label">관련 배움</div>
+          <ul>${ITEMS.filter(o => o.id !== it.id && o.tags.some(t => it.tags.includes(t)) || o.id !== it.id && o.area === it.area).slice(0, 3)
+            .map(o => `<li><a href="#/note/${o.id}">${E(o.title)}</a></li>`).join("") || "<li>아직 없어요</li>"}</ul>
+        </div>
+      </div>
+      <h2 class="serif">확인 문제 <span class="ai">AI</span></h2>
+      ${it.quiz.map((qz, i) => quizBlock({ ...qz, cid: it.id + "#" + i, item: it })).join("")}`;
+  },
+  review() {
+    const cards = L.dueCards();
+    if (!cards.length) return `<h1 class="serif">오늘의 복습 끝!</h1><p class="sub">맞힌 문제는 ${L.INTERVALS.join("일 → ")}일 뒤에 다시 나와요.</p>
+      <button class="btn ghost" onclick="LEARN.reset();render()">복습 기록 초기화(시제품용)</button>`;
+    return `<h1 class="serif">오늘의 복습</h1>
+      <p class="sub">${cards.length}장 남음 · 맞히면 ${L.INTERVALS.join("·")}일 간격으로, 틀리면 내일 다시 나와요.</p>
+      ${quizBlock(cards[0], true)}`;
+  },
+  roadmap() {
+    return `<h1 class="serif">로드맵</h1><p class="sub">목표를 정하면 AI가 주차별 계획을 짜 줘요.</p>
+      ${GOALS.map(g => { const a = L.area(g.area); return `<div class="panel goal">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <div><span style="color:${a.color};font-weight:700;font-size:13px">${a.name}</span>
+          <h2 class="serif" style="margin:2px 0 0">${E(g.title)}</h2></div>
+          <span class="sub" style="margin:0">D-${L.ddays(g.due)} · ${L.goalPct(g)}%</span></div>
+        <div class="weeks" style="grid-template-columns:repeat(${g.weeks.length},1fr)">${g.weeks.map(w =>
+          `<div class="week ${w.done ? "done" : ""}"><b>${w.w}</b>${w.done ? "✔ " : ""}${E(w.t)}</div>`).join("")}</div></div>`; }).join("")}
+      <button class="btn ghost" onclick="alert('시제품: 실제 사이트에서는 목표를 적으면 Claude Code가 주차별 계획 파일을 만들어 줘요.')">+ 새 목표 만들기</button>`;
+  },
+  stats() {
+    const m = L.minutesByArea(), max = Math.max(...Object.values(m)), total = STUDY_LOG.reduce((s, l) => s + l.minutes, 0);
+    return `<h1 class="serif">기록판</h1><p class="sub">최근 5주 동안의 배움</p>
+      <div class="grid3">
+        <div class="panel"><div class="label">총 학습 시간</div><div class="big serif">${Math.round(total / 60)}시간</div></div>
+        <div class="panel"><div class="label">연속 학습</div><div class="big serif">${L.streak()}일</div></div>
+        <div class="panel"><div class="label">완료한 배움</div><div class="big serif">${ITEMS.filter(i => i.status === "완료").length}개</div></div>
+      </div>
+      <div class="hero" style="margin-top:18px">
+        <div class="panel"><div class="label">분야별 시간</div>
+          ${AREAS.map(a => `<div class="row"><span class="name">${a.name}</span><div class="bar-wrap"><div class="bar-fill" style="width:${m[a.id] / max * 100}%;background:${a.color}"></div></div><span>${m[a.id]}분</span></div>`).join("")}
+        </div>
+        <div class="panel"><div class="label">학습 달력 (35일)</div>
+          <div class="cal">${STUDY_LOG.map(l => `<div title="${l.date} · ${l.minutes}분" style="background:${l.minutes ? `rgba(122,75,42,${0.25 + l.minutes / 80})` : ""}"></div>`).join("")}</div>
+        </div>
+      </div>`;
+  }
+};
+
+function quizBlock(c, isReview) {
+  return `<div class="q" data-cid="${c.cid}" data-answer="${c.answer}" data-review="${isReview ? 1 : 0}">
+    <div style="font-size:12px;color:var(--muted)">${L.area(c.item.area).name} · ${E(c.item.title)}</div>
+    <div class="serif" style="font-size:18px;margin-top:4px">${E(c.q)}</div>
+    <div class="choices">${c.choices.map((ch, i) => `<button data-i="${i}">${E(ch)}</button>`).join("")}</div>
+    <div class="explain" hidden>${E(c.explain)}</div></div>`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".choices button");
+  if (b) {
+    const box = b.closest(".q"); if (box.dataset.done) return; box.dataset.done = 1;
+    const ok = +b.dataset.i === +box.dataset.answer;
+    box.querySelectorAll(".choices button").forEach(x => { if (+x.dataset.i === +box.dataset.answer) x.classList.add("right"); });
+    if (!ok) b.classList.add("wrong");
+    const ex = box.querySelector(".explain"); ex.hidden = false;
+    const st = L.grade(box.dataset.cid, ok);
+    ex.innerHTML = (ok ? "정답! " : "아쉬워요. ") + ex.innerHTML + ` <br>다음 복습: <b>${st.due}</b>`;
+    if (box.dataset.review === "1") ex.insertAdjacentHTML("beforeend", ` <br><br><button class="btn" onclick="render()">다음 카드 →</button>`);
+    return;
+  }
+  const t = e.target.closest(".tabs button");
+  if (t) { const p = new URLSearchParams(); if (t.dataset.area) p.set("area", t.dataset.area); location.hash = "#/?" + p; return; }
+  const add = e.target.closest("[data-add]");
+  if (add) alert(L.area(add.dataset.add).name + " 책장에 새 기록을 꽂는 자리예요.\n실제 사이트에서는 기록 파일을 만들고 Claude Code가 요약·문제를 채워 줘요.");
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "search") return;
+  const p = new URLSearchParams(location.hash.split("?")[1] || ""); p.set("q", e.target.value);
+  history.replaceState(null, "", "#/?" + p); render(); const s = document.getElementById("search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+});
+
+function render() {
+  const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  const parts = path.split("/").filter(Boolean), q = new URLSearchParams(qs || "");
+  const name = parts[0] || "home";
+  document.getElementById("app").innerHTML = (pages[name] || pages.home)(q, parts[1]);
+  const navHtml = MENU.map(([h, t]) => `<a href="${h}" class="${(h === "#/" ? ["home", "library", "note"].includes(name) : h.slice(2) === name) ? "on" : ""}">${t}</a>`).join("");
+  document.getElementById("nav").innerHTML = navHtml;
+  document.getElementById("mnav").innerHTML = navHtml;
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>

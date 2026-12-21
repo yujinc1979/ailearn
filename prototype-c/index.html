@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시제품 C · 오늘의 배움 카드 — AI 학습 사이트</title>
+<style>
+  /* 베이지 서재 톤: 종이색 바탕, 짙은 갈색 글씨, 가죽 표지 같은 갈색 포인트 */
+  :root { --bg: #f6f1e7; --ink: #2b2620; --muted: #857867; --pri: #7a4b2a; --pri2: #5e6b3f; --card: #fffdf8; --line: #e6dccb; --soft: #efe6d4; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #e9dfcc; min-height: 100%; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--ink); line-height: 1.5; }
+  .serif, .head h1, .sec h2, .mission .big, .mini h3, .story .body, .quiz .q, .stat .v { font-family: "Batang", "Nanum Myeongjo", Georgia, serif; }
+  a { color: inherit; text-decoration: none; }
+  .phone { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; padding: 0 0 92px; box-shadow: 0 0 50px rgba(80,55,25,.15); }
+  .head { padding: 22px 20px 6px; display: flex; align-items: center; gap: 10px; }
+  .head h1 { font-size: 21px; margin: 0; letter-spacing: -.03em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .back { font-size: 22px; padding-right: 4px; }
+  .badge { margin-left: auto; display: flex; gap: 5px; flex: none; }
+  .badge span { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .sec { padding: 8px 20px; }
+  .sec h2 { font-size: 17px; margin: 18px 0 10px; }
+  .mission { background: var(--pri); color: #fbf4e6; border-radius: 6px 22px 22px 6px; padding: 22px 22px 22px 30px; position: relative; overflow: hidden; box-shadow: 0 6px 0 #5c381f; }
+  .mission::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: rgba(255,240,210,.35); }
+  .mission::after { content: ""; position: absolute; right: 18px; top: 0; width: 22px; height: 46px; background: #c9a24a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  .mission .t { font-size: 13px; opacity: .85; }
+  .mission .big { font-size: 25px; font-weight: 700; margin: 4px 0 14px; line-height: 1.35; }
+  .cta { display: inline-block; background: #fbf4e6; color: var(--pri); font-weight: 800; padding: 10px 20px; border-radius: 99px; border: 0; font-size: 15px; font-family: inherit; cursor: pointer; }
+  .cta.full { display: block; width: 100%; text-align: center; background: var(--pri); color: #fbf4e6; }
+  .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .area { background: var(--card); border: 1px solid var(--line); border-radius: 4px 14px 14px 4px; border-left: 6px solid var(--c); padding: 14px 8px; text-align: center; box-shadow: 0 2px 0 var(--line); }
+  .area .ic { width: 42px; height: 42px; border-radius: 10px; margin: 0 auto 6px; display: grid; place-items: center; color: #fbf4e6; font-weight: 800; font-size: 13px; }
+  .area b { font-size: 13px; display: block; }
+  .area small { color: var(--muted); font-size: 11px; }
+  .hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 2px 20px 10px; margin: 0 -20px; scroll-snap-type: x mandatory; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .mini { flex: 0 0 72%; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--c); border-radius: 4px 16px 16px 4px; padding: 16px; box-shadow: 0 2px 0 var(--line); }
+  .mini .k { font-size: 12px; color: var(--c); font-weight: 800; }
+  .mini h3 { margin: 4px 0; font-size: 17px; }
+  .mini p { margin: 0; font-size: 13px; color: var(--muted); }
+  .list a { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 4px 14px 14px 4px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 0 var(--line); }
+  .list .ic { width: 38px; height: 50px; border-radius: 3px 8px 8px 3px; display: grid; place-items: center; color: #fbf4e6; font-size: 11px; font-weight: 800; flex: none; }
+  .list .tt { flex: 1; min-width: 0; }
+  .list .tt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "Batang", Georgia, serif; font-size: 16px; }
+  .list small { color: var(--muted); }
+  .seg { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .seg button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 14px; border-radius: 99px; font-family: inherit; font-size: 13px; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .story { background: var(--card); border: 1px solid var(--line); border-radius: 6px 22px 22px 6px; border-left: 8px solid var(--pri); padding: 26px 22px; min-height: 340px; display: flex; flex-direction: column; box-shadow: 0 4px 0 var(--line); background-image: repeating-linear-gradient(transparent 0 33px, #f1e8d7 33px 34px); }
+  .dots { display: flex; gap: 4px; margin-bottom: 18px; }
+  .dots i { flex: 1; height: 4px; border-radius: 4px; background: var(--soft); }
+  .dots i.on { background: var(--pri); }
+  .story .lab { font-size: 12px; font-weight: 800; color: var(--pri2); letter-spacing: .05em; }
+  .story .body { font-size: 20px; font-weight: 700; margin: 12px 0; line-height: 1.6; flex: 1; }
+  .story .nav { display: flex; gap: 8px; }
+  .story .nav button { flex: 1; border: 1px solid var(--line); padding: 12px; border-radius: 12px; font-family: inherit; font-size: 15px; cursor: pointer; background: var(--bg); color: var(--ink); }
+  .story .nav button.go { background: var(--pri); border-color: var(--pri); color: #fbf4e6; font-weight: 700; }
+  .story pre { background: var(--ink); color: #f6f1e7; padding: 12px; border-radius: 10px; font-size: 12px; overflow: auto; font-weight: 400; font-family: Consolas, monospace; }
+  .xpbar { height: 10px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .xpbar i { display: block; height: 100%; background: var(--pri); transition: width .3s; }
+  .quiz .q { font-size: 21px; font-weight: 700; margin: 18px 0; line-height: 1.45; }
+  .opt { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 14px 16px; font-family: inherit; font-size: 16px; margin-bottom: 10px; cursor: pointer; }
+  .opt.right { border-color: #6b8a4e; background: #eaf0dc; }
+  .opt.wrong { border-color: #b5654a; background: #f6e3da; animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { border-radius: 14px; padding: 16px; margin-top: 6px; }
+  .feedback.ok { background: #eaf0dc; } .feedback.no { background: #f6e3da; }
+  .goal { background: var(--card); border: 1px solid var(--line); border-radius: 4px 18px 18px 4px; border-left: 6px solid var(--c); padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 0 var(--line); }
+  .ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--soft) 0); display: grid; place-items: center; flex: none; }
+  .ring b { width: 50px; height: 50px; background: var(--card); border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
+  .steps { margin: 12px 0 0; padding: 0; list-style: none; }
+  .steps li { padding: 6px 0 6px 26px; position: relative; font-size: 14px; }
+  .steps li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #d3c5ad; }
+  .steps li.done::before { background: var(--c); border-color: var(--c); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat .v { font-size: 24px; font-weight: 700; }
+  .stat small { color: var(--muted); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--line); padding: 14px; border-radius: 14px; }
+  .cal div { aspect-ratio: 1; border-radius: 5px; background: var(--soft); font-size: 10px; display: grid; place-items: center; color: #fbf4e6; }
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: rgba(255,253,248,.96); backdrop-filter: blur(8px); display: flex; padding: 8px 6px 14px; border-top: 1px solid var(--line); z-index: 9; }
+  .tabbar a { flex: 1; text-align: center; font-size: 11px; color: var(--muted); padding-top: 4px; }
+  .tabbar a i { display: block; font-style: normal; font-size: 20px; line-height: 1.3; }
+  .tabbar a.on { color: var(--pri); font-weight: 800; }
+  .tabbar a.mid i { background: var(--pri); color: #fbf4e6; width: 48px; height: 48px; border-radius: 14px; margin: -18px auto 2px; display: grid; place-items: center; box-shadow: 0 4px 0 #5c381f; }
+  .proto { position: fixed; bottom: 86px; right: 12px; opacity: .85; background: var(--ink); color: var(--bg); font-size: 12px; padding: 6px 12px; border-radius: 99px; z-index: 10; }
+  .toast { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: 14px; z-index: 20; animation: pop 1.6s forwards; }
+  @keyframes pop { 0% { opacity: 0; top: 0; } 15%, 80% { opacity: 1; top: 20px; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="phone"><div id="app"></div></div>
+<nav class="tabbar" id="tabbar"></nav>
+<a class="proto" href="../prototypes.html">시제품 C · 카드형 ↩</a>
+
+<script src="../assets/data.js"></script>
+<script>
+const L = LEARN, E = L.esc;
+// 서재 톤에 맞춘 차분한 분야 색 (가죽 표지 느낌)
+const SHELF_COLORS = { book: "#8a4f3a", content: "#4f6a7a", lang: "#5e7344", code: "#6f4f6a", cert: "#a8742f", hobby: "#7d6a4c" };
+AREAS.forEach(a => { a.color = SHELF_COLORS[a.id] || a.color; });
+const XP_KEY = "ailearn-c-xp";
+let xp = +(localStorage.getItem(XP_KEY) || 120), slide = 0, session = null;
+const level = () => Math.floor(xp / 100) + 1;
+const ic = id => { const a = L.area(id); return `<span class="ic" style="background:${a.color}">${E(a.icon)}</span>`; };
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
+const head = (title, back) => `<div class="head">${back ? `<a class="back" href="${back}">‹</a>` : ""}<h1>${title}</h1>
+  <div class="badge"><span>🔥 ${L.streak()}</span><span>Lv.${level()} · ${xp}XP</span></div></div>`;
+
+const pages = {
+  home() {
+    const due = L.dueCards().length, hour = new Date().getHours();
+    const hi = hour < 12 ? "좋은 아침이에요" : hour < 18 ? "좋은 오후예요" : "오늘도 수고했어요";
+    return head(hi + " 👋") + `<div class="sec">
+      <div class="mission"><div class="t">오늘의 미션</div><div class="big">복습 카드 ${due}장<br>약 ${Math.max(1, Math.ceil(due * 0.7))}분이면 끝나요</div>
+        <a class="cta" href="#/review">시작하기 →</a></div>
+      <h2>내 배움 분야</h2>
+      <div class="areas">${AREAS.map(a => `<a class="area" style="--c:${a.color}" href="#/library?area=${a.id}"><div class="ic" style="background:${a.color}">${E(a.icon)}</div><b>${a.name}</b><small>${ITEMS.filter(i => i.area === a.id).length}개 · 복습 ${L.dueCards(a.id).length}</small></a>`).join("")}</div>
+      <h2>AI가 정리한 오늘의 한 줄</h2>
+      <div class="hscroll">${ITEMS.slice(0, 6).map(it => { const a = L.area(it.area); return `<a class="mini" style="--c:${a.color}" href="#/note/${it.id}"><div class="k">${a.name}</div><h3>${E(it.title)}</h3><p>${E(it.summary[0])}</p></a>`; }).join("")}</div>
+      <h2>목표</h2>
+      ${GOALS.slice(0, 2).map(goalCard).join("")}
+    </div>`;
+  },
+  library(q) {
+    const area = q.get("area") || "";
+    const list = ITEMS.filter(i => !area || i.area === area);
+    return head("보관함") + `<div class="sec">
+      <div class="seg">${[{ id: "", name: "전체" }, ...AREAS].map(a => `<button class="${a.id === area ? "on" : ""}" onclick="location.hash='#/library${a.id ? "?area=" + a.id : ""}'">${a.name}</button>`).join("")}</div>
+      <div class="list" style="margin-top:10px">${list.map(it => `<a href="#/note/${it.id}">${ic(it.area)}<div class="tt"><b>${E(it.title)}</b><small>${E(it.by)} · ${it.status}</small></div><span style="color:var(--muted)">›</span></a>`).join("")}</div>
+      <button class="cta full" onclick="toast('시제품: 새 기록은 파일로 추가하고 AI가 요약을 채워요')">+ 새 배움 기록</button></div>`;
+  },
+  note(q, id) {
+    const it = L.item(id); if (!it) return head("없음", "#/library");
+    const a = L.area(it.area);
+    const slides = [
+      ["나의 기록", E(it.memo)],
+      ...it.summary.map((s, i) => [`AI 요약 ${i + 1}/3`, E(s)]),
+      ["핵심 개념", it.concepts.map(c => `<span style="display:inline-block;background:#f3eee8;padding:4px 12px;border-radius:99px;margin:0 6px 8px 0;font-size:16px">${E(c)}</span>`).join("")],
+      ...(it.examples ? [["예문", it.examples.map(E).join("<br><br>")]] : []),
+      ...(it.code ? [["실습 코드", `<pre>${E(it.code)}</pre>`]] : []),
+      ...(it.checklist ? [["연습 체크", it.checklist.map(c => `${c.done ? "✅" : "⬜"} ${E(c.t)}`).join("<br>")]] : []),
+      ["오늘 해 볼 것", E(it.apply)]
+    ];
+    if (slide >= slides.length) slide = slides.length - 1;
+    const [lab, body] = slides[slide], last = slide === slides.length - 1;
+    return head(E(a.name), "#/library?area=" + a.id) + `<div class="sec">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${E(it.title)} · ${E(it.by)}${it.dday ? ` · 시험 D-${L.ddays(it.dday)}` : ""}</div>
+      <div class="story"><div class="dots">${slides.map((_, i) => `<i class="${i <= slide ? "on" : ""}"></i>`).join("")}</div>
+        <div class="lab">${lab}</div><div class="body">${body}</div>
+        <div class="nav"><button onclick="slide=Math.max(0,slide-1);render()">이전</button>
+        ${last ? `<button class="go" onclick="startSession('${it.id}')">문제 풀기 ${it.quiz.length}개 →</button>` : `<button class="go" onclick="slide++;render()">다음</button>`}</div></div>
+      <p style="text-align:center;color:var(--muted);font-size:13px">#${it.tags.map(E).join(" #")}</p></div>`;
+  },
+  review() {
+    if (!session) session = { cards: L.dueCards(), i: 0, right: 0, answered: null };
+    const s = session;
+    if (!s.cards.length || s.i >= s.cards.length) {
+      const n = s.cards.length; session = null;
+      return head("복습 완료") + `<div class="sec" style="text-align:center"><div style="font-size:70px;margin-top:30px">🏆</div>
+        <h2 style="font-size:24px">${n ? `${n}문제 중 ${s.right}개 정답!` : "오늘 복습할 카드가 없어요"}</h2>
+        <p style="color:var(--muted)">맞힌 카드는 ${L.INTERVALS.join("일 → ")}일 뒤 다시 만나요.</p>
+        <a class="cta full" href="#/">홈으로</a><br><button class="cta" style="background:#f3eee8;color:var(--ink)" onclick="LEARN.reset();render()">복습 기록 초기화(시제품용)</button></div>`;
+    }
+    const c = s.cards[s.i], ans = s.answered;
+    return head("복습 " + (s.i + 1) + "/" + s.cards.length, "#/") + `<div class="sec quiz">
+      <div class="xpbar"><i style="width:${(s.i + (ans !== null ? 1 : 0)) / s.cards.length * 100}%"></i></div>
+      <div style="margin-top:16px;font-size:13px;color:${L.area(c.item.area).color};font-weight:800">${L.area(c.item.area).name} · ${E(c.item.title)}</div>
+      <div class="q">${E(c.q)}</div>
+      ${c.choices.map((ch, i) => `<button class="opt ${ans !== null && i === c.answer ? "right" : ""} ${ans === i && i !== c.answer ? "wrong" : ""}" onclick="answer(${i})">${E(ch)}</button>`).join("")}
+      ${ans !== null ? `<div class="feedback ${ans === c.answer ? "ok" : "no"}"><b>${ans === c.answer ? "정답! +10XP" : "괜찮아요, 내일 다시 나와요"}</b><br>${E(c.explain)}</div>
+        <button class="cta full" style="margin-top:12px" onclick="session.i++;session.answered=null;render()">계속하기</button>` : ""}
+    </div>`;
+  },
+  goals() { return head("목표") + `<div class="sec">${GOALS.map(goalCard).join("")}
+      <button class="cta full" onclick="toast('시제품: 목표를 적으면 AI가 주차별 계획을 만들어요')">+ AI로 새 목표 계획 만들기</button></div>`; },
+  me() {
+    const m = L.minutesByArea(), max = Math.max(...Object.values(m)), tot = STUDY_LOG.reduce((s, l) => s + l.minutes, 0);
+    return head("나의 성장") + `<div class="sec">
+      <div class="stat-grid"><div class="stat"><small>레벨</small><div class="v">Lv.${level()}</div><div class="xpbar"><i style="width:${xp % 100}%"></i></div></div>
+        <div class="stat"><small>연속 학습</small><div class="v">🔥 ${L.streak()}일</div></div>
+        <div class="stat"><small>누적 학습</small><div class="v">${Math.round(tot / 60)}시간</div></div>
+        <div class="stat"><small>완료한 배움</small><div class="v">${ITEMS.filter(i => i.status === "완료").length}개</div></div></div>
+      <h2>학습 달력</h2>
+      <div class="cal">${STUDY_LOG.map(l => `<div style="${l.minutes ? `background:rgba(122,75,42,${0.2 + l.minutes / 80})` : ""}" title="${l.date}">${+l.date.slice(8)}</div>`).join("")}</div>
+      <h2>분야별 시간</h2>
+      <div class="stat">${AREAS.map(a => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px"><span style="width:76px">${a.name}</span><div class="xpbar" style="flex:1;height:10px"><i style="width:${m[a.id] / max * 100}%;background:${a.color}"></i></div><span style="width:44px;text-align:right">${m[a.id]}분</span></div>`).join("")}</div>
+    </div>`;
+  }
+};
+
+function goalCard(g) {
+  const a = L.area(g.area), p = L.goalPct(g);
+  return `<div class="goal" style="--c:${a.color}"><div style="display:flex;gap:14px;align-items:center">
+    <div class="ring" style="--p:${p}"><b>${p}%</b></div><div><b>${E(g.title)}</b><div style="font-size:13px;color:var(--muted)">${a.name} · D-${L.ddays(g.due)}</div></div></div>
+    <ul class="steps">${g.weeks.map(w => `<li class="${w.done ? "done" : ""}"><b style="font-size:12px;color:var(--muted)">${w.w}</b> ${E(w.t)}</li>`).join("")}</ul></div>`;
+}
+
+function startSession(itemId) {
+  const it = L.item(itemId);
+  session = { cards: it.quiz.map((q, i) => ({ ...q, cid: it.id + "#" + i, item: it })), i: 0, right: 0, answered: null };
+  location.hash = "#/review";
+}
+function answer(i) {
+  const s = session; if (s.answered !== null) return;
+  const c = s.cards[s.i]; s.answered = i;
+  const ok = i === c.answer; L.grade(c.cid, ok);
+  if (ok) { s.right++; xp += 10; localStorage.setItem(XP_KEY, xp); }
+  render();
+}
+
+const TABS = [["#/", "🏠", "홈", "home"], ["#/library", "📚", "보관함", "library"], ["#/review", "⚡", "복습", "review"], ["#/goals", "🎯", "목표", "goals"], ["#/me", "📈", "성장", "me"]];
+let lastNote = null;
+function render() {
+  const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  const parts = path.split("/").filter(Boolean), q = new URLSearchParams(qs || "");
+  const name = parts[0] || "home";
+  if (name === "note" && parts[1] !== lastNote) { slide = 0; lastNote = parts[1]; }
+  if (name !== "review" && session && session.i >= session.cards.length) session = null;
+  document.getElementById("app").innerHTML = (pages[name] || pages.home)(q, parts[1]);
+  document.getElementById("tabbar").innerHTML = TABS.map(([h, i, t, k]) => `<a href="${h}" class="${k === "review" ? "mid " : ""}${k === name || (name === "note" && k === "library") ? "on" : ""}"><i>${i}</i>${t}</a>`).join("");
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>

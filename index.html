@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>나의 배움 서재 — 읽고, 배우고, 내 것으로</title>
+<!--
+  ================================================================
+  나만의 AI 학습 사이트 (index.html 한 파일, 빌드 도구 없음)
+
+  ▶ Supabase 연결 방법
+    1) Supabase에서 새 프로젝트를 만들고 SQL Editor에서 supabase.sql 을 실행
+    2) Project Settings → API 의 Project URL 과 anon public key 를
+       아래 SUPABASE_URL / SUPABASE_ANON_KEY 에 붙여넣기
+       (anon key 는 공개용 키예요. 데이터는 RLS로 본인만 볼 수 있어요.)
+    3) Authentication → URL Configuration 의 Site URL 에
+       이 사이트 주소(예: https://아이디.github.io/ailearn/)를 넣기
+  비워 두면 "체험 모드"로 이 브라우저(localStorage)에만 저장돼요.
+  ================================================================
+-->
+<script>
+  window.APP_CONFIG = {
+    SUPABASE_URL: "https://vunigbzuafmibaablcpx.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_S0Prv1nKlAWBTyNAyays3A_VqVPYIN4"   // 공개용(publishable) 키
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --bg: #f6f1e7; --ink: #2b2620; --muted: #857867; --pri: #7a4b2a; --pri-d: #5c381f; --pri2: #5e6b3f; --card: #fffdf8; --line: #e6dccb; --soft: #efe6d4; --ok: #6b8a4e; --ok-bg: #eaf0dc; --no: #b5654a; --no-bg: #f6e3da; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: #e9dfcc; min-height: 100%; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: var(--ink); line-height: 1.5; }
+  .serif, .head h1, .sec h2, .hero .big, .mini h3, .story .body, .quiz .q, .stat .v, .list .tt b, .login h1 { font-family: "Batang", "AppleMyungjo", "Nanum Myeongjo", "Noto Serif KR", Georgia, serif; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font-family: inherit; font-size: 16px; color: var(--ink); }
+  .phone { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); box-shadow: 0 0 50px rgba(80,55,25,.15); }
+  .head { padding: 20px 20px 6px; display: flex; align-items: center; gap: 10px; }
+  .head h1 { font-size: 21px; margin: 0; letter-spacing: -.03em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .back { font-size: 26px; line-height: 1; padding: 0 6px 2px 0; }
+  .badge { margin-left: auto; display: flex; gap: 5px; flex: none; }
+  .badge span { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .demo { margin: 10px 20px 0; padding: 8px 12px; border-radius: 10px; background: #fbf3df; border: 1px dashed #d9c08a; font-size: 12px; color: #7a5a1f; }
+  .demo a { text-decoration: underline; }
+  .sec { padding: 6px 20px; }
+  .sec h2 { font-size: 17px; margin: 20px 0 10px; display: flex; align-items: baseline; gap: 8px; }
+  .sec h2 a { margin-left: auto; font-size: 12px; color: var(--muted); font-family: "Malgun Gothic", sans-serif; font-weight: 400; }
+  /* 대표 사진 카드 */
+  .hero { position: relative; border-radius: 6px 22px 22px 6px; overflow: hidden; color: #fbf4e6; min-height: 230px; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px 22px 20px 30px; box-shadow: 0 6px 0 var(--pri-d); background: var(--pri) center/cover no-repeat; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(60,36,18,.2) 0%, rgba(60,36,18,.62) 38%, rgba(70,40,18,.93) 100%); }
+  .hero::after { content: ""; position: absolute; right: 18px; top: 0; width: 22px; height: 46px; background: #c9a24a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  .hero > * { position: relative; }
+  .hero .spine { position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: rgba(255,240,210,.4); }
+  .hero .t { font-size: 13px; opacity: .9; }
+  .hero .big { font-size: 25px; font-weight: 700; margin: 4px 0 14px; line-height: 1.35; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+  .cta { display: inline-block; background: #fbf4e6; color: var(--pri); font-weight: 800; padding: 11px 20px; border-radius: 99px; border: 0; font-size: 15px; cursor: pointer; }
+  .cta.full { display: block; width: 100%; text-align: center; background: var(--pri); color: #fbf4e6; }
+  .cta.line { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .cta:disabled { opacity: .5; }
+  .row2 { display: flex; gap: 8px; }
+  .row2 > * { flex: 1; }
+  .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .area { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 4px 14px 14px 4px; padding: 14px 6px; text-align: center; box-shadow: 0 2px 0 var(--line); }
+  .ic { display: grid; place-items: center; color: #fbf4e6; font-weight: 800; font-size: 12px; background: var(--c); flex: none; }
+  .area .ic { width: 42px; height: 42px; border-radius: 10px; margin: 0 auto 6px; }
+  .area b { font-size: 13px; display: block; }
+  .area small { color: var(--muted); font-size: 11px; }
+  .hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 2px 20px 10px; margin: 0 -20px; scroll-snap-type: x mandatory; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .mini { flex: 0 0 74%; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--c); border-radius: 4px 16px 16px 4px; padding: 16px; box-shadow: 0 2px 0 var(--line); }
+  .mini .k { font-size: 12px; color: var(--c); font-weight: 800; }
+  .mini h3 { margin: 4px 0; font-size: 17px; }
+  .mini p { margin: 0; font-size: 13px; color: var(--muted); }
+  .list a { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 4px 14px 14px 4px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 2px 0 var(--line); }
+  .list .ic { width: 38px; height: 50px; border-radius: 3px 8px 8px 3px; font-size: 11px; }
+  .list .tt { flex: 1; min-width: 0; }
+  .list .tt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
+  .list small { color: var(--muted); }
+  .seg { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button { flex: none; border: 1px solid var(--line); background: var(--card); padding: 7px 14px; border-radius: 99px; font-size: 13px; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .seg a { flex: none; border: 1px dashed var(--line); background: transparent; padding: 6px 13px; border-radius: 99px; font-size: 13px; }
+  .seg a.on { border-style: solid; border-color: var(--c, var(--ink)); color: var(--c, var(--ink)); font-weight: 700; background: var(--card); }
+  .search { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin: 4px 0 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  /* 노트(스토리) */
+  .story { background: var(--card); border: 1px solid var(--line); border-left: 8px solid var(--c, var(--pri)); border-radius: 6px 22px 22px 6px; padding: 24px 20px; min-height: 360px; display: flex; flex-direction: column; box-shadow: 0 4px 0 var(--line); background-image: repeating-linear-gradient(transparent 0 33px, #f1e8d7 33px 34px); }
+  .dots { display: flex; gap: 4px; margin-bottom: 18px; }
+  .dots i { flex: 1; height: 4px; border-radius: 4px; background: var(--soft); }
+  .dots i.on { background: var(--pri); }
+  .story .lab { font-size: 12px; font-weight: 800; color: var(--pri2); letter-spacing: .05em; }
+  .story .lab .ai { background: var(--pri2); color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; margin-left: 4px; }
+  .story .body { font-size: 19px; font-weight: 700; margin: 12px 0; line-height: 1.65; flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
+  .story .body .chip { display: inline-block; background: var(--soft); padding: 3px 12px; border-radius: 99px; margin: 0 6px 8px 0; font-size: 15px; font-weight: 400; font-family: "Malgun Gothic", sans-serif; }
+  .story .nav { display: flex; gap: 8px; }
+  .story .nav button { flex: 1; border: 1px solid var(--line); padding: 12px; border-radius: 12px; font-size: 15px; cursor: pointer; background: var(--bg); }
+  .story .nav button.go { background: var(--pri); border-color: var(--pri); color: #fbf4e6; font-weight: 700; }
+  .story pre { background: var(--ink); color: #f6f1e7; padding: 12px; border-radius: 10px; font-size: 12px; overflow: auto; font-weight: 400; font-family: Consolas, monospace; line-height: 1.5; }
+  .meta { font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+  .tags { text-align: center; color: var(--muted); font-size: 13px; margin: 12px 0; }
+  .tools { display: flex; gap: 8px; justify-content: center; }
+  .tools button, .tools a { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  /* 복습 */
+  .xpbar { height: 10px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .xpbar i { display: block; height: 100%; background: var(--pri); transition: width .3s; }
+  .quiz .q { font-size: 21px; font-weight: 700; margin: 16px 0; line-height: 1.45; word-break: keep-all; }
+  .opt { display: block; width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+  .opt.right { border-color: var(--ok); background: var(--ok-bg); }
+  .opt.wrong { border-color: var(--no); background: var(--no-bg); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { border-radius: 14px; padding: 14px 16px; margin-top: 6px; }
+  .feedback.ok { background: var(--ok-bg); } .feedback.no { background: var(--no-bg); }
+  .photo-card { border-radius: 22px; min-height: 220px; background: center/cover no-repeat; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 20px; color: #fbf4e6; margin-top: 16px; }
+  .photo-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(122,75,42,.05), rgba(70,40,18,.85)); }
+  .photo-card > * { position: relative; }
+  .sepia { filter: sepia(.35) saturate(.85); }
+  /* 목표 */
+  .goal { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 4px 18px 18px 4px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 0 var(--line); }
+  .goal-top { display: flex; gap: 14px; align-items: center; }
+  .ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--soft) 0); display: grid; place-items: center; flex: none; }
+  .ring b { width: 50px; height: 50px; background: var(--card); border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
+  .steps { margin: 12px 0 0; padding: 0; list-style: none; }
+  .steps li { padding: 7px 0 7px 28px; position: relative; font-size: 14px; cursor: pointer; border-top: 1px dashed var(--line); }
+  .steps li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #d3c5ad; }
+  .steps li.done::before { background: var(--c); border-color: var(--c); }
+  .steps li.done span { text-decoration: line-through; color: var(--muted); }
+  .steps li b { font-size: 12px; color: var(--muted); margin-right: 6px; }
+  /* 성장 */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat .v { font-size: 24px; font-weight: 700; }
+  .stat small { color: var(--muted); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--line); padding: 14px; border-radius: 14px; }
+  .cal div { aspect-ratio: 1; border-radius: 5px; background: var(--soft); font-size: 10px; display: grid; place-items: center; color: var(--muted); }
+  .cal div.on { color: #fbf4e6; }
+  .cal div.today { outline: 2px solid var(--pri); outline-offset: 1px; }
+  .bars div { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 13px; }
+  .bars span:first-child { width: 80px; }
+  .bars span:last-child { width: 48px; text-align: right; color: var(--muted); }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; font-size: 14px; }
+  .box p { margin: 0 0 10px; }
+  /* 폼 */
+  .form label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+  .form label small { font-weight: 400; color: var(--muted); }
+  .form input, .form select, .form textarea { width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 11px 12px; }
+  .form textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+  .form fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 14px; margin: 14px 0 0; background: #fbf7ee; }
+  .form legend { font-size: 13px; font-weight: 800; color: var(--pri2); padding: 0 6px; }
+  .form .choice { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .form .choice input[type=radio] { width: 20px; height: 20px; flex: none; accent-color: var(--pri); }
+  .form .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .stars { display: flex; gap: 4px; }
+  .stars button { border: 0; background: none; font-size: 26px; color: #d3c5ad; cursor: pointer; padding: 0 2px; }
+  .stars button.on { color: #c08a2c; }
+  [data-only] { display: none; }
+  /* 하단 메뉴 */
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255,253,248,.97); backdrop-filter: blur(8px); display: flex; padding: 8px 6px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); z-index: 9; }
+  .tabbar a { flex: 1; text-align: center; font-size: 11px; color: var(--muted); padding-top: 2px; }
+  .tabbar svg { width: 24px; height: 24px; display: block; margin: 0 auto 2px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar a.on { color: var(--pri); font-weight: 800; }
+  .tabbar a.mid svg { background: var(--pri); color: #fbf4e6; width: 50px; height: 50px; padding: 13px; border-radius: 15px; margin: -20px auto 2px; box-shadow: 0 4px 0 var(--pri-d); }
+  .tabbar a.mid .cnt { position: absolute; margin: -26px 0 0 20px; background: var(--no); color: #fff; border-radius: 99px; font-size: 10px; padding: 0 6px; font-weight: 800; }
+  .fab { position: fixed; right: max(16px, calc(50% - 224px)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 16px; border: 0; background: var(--pri2); color: #fff; font-size: 26px; box-shadow: 0 4px 0 #434d2c; cursor: pointer; z-index: 8; }
+  /* 시트(학습 시간 기록) */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(43,38,32,.45); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { background: var(--bg); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); animation: up .2s; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .sheet h3 { margin: 0 0 6px; font-family: "Batang", Georgia, serif; font-size: 19px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .chips button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 16px; cursor: pointer; }
+  .chips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: 14px; z-index: 50; animation: pop 2s forwards; max-width: 90vw; text-align: center; }
+  @keyframes pop { 0% { opacity: 0; top: 0; } 12%, 85% { opacity: 1; top: 18px; } 100% { opacity: 0; } }
+  /* 로그인 */
+  .login { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 24px 40px; color: #fbf4e6; position: relative; background: #5c381f center/cover no-repeat; }
+  .login::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(60,36,18,.1), rgba(60,36,18,.55) 40%, rgba(50,30,14,.95)); }
+  .login > * { position: relative; }
+  .login h1 { font-size: 34px; margin: 0 0 6px; line-height: 1.25; }
+  .login p { margin: 0 0 22px; opacity: .9; }
+  .login input { width: 100%; padding: 14px; border-radius: 14px; border: 0; margin-bottom: 10px; background: #fbf4e6; }
+  .login input[type=password] { width: 100%; padding: 14px; border-radius: 14px; border: 0; margin-bottom: 10px; background: #fbf4e6; }
+  .login-links { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
+  .login-links button { background: none; border: 0; color: #fbf4e6; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .92; padding: 4px; }
+  .loading { min-height: 70vh; display: grid; place-items: center; color: var(--muted); }
+  @media (min-width: 520px) { .phone { margin-top: 0; } }
+</style>
+</head>
+<body>
+<div class="phone"><div id="app"><div class="loading">서재를 여는 중…</div></div></div>
+<nav class="tabbar" id="tabbar" hidden></nav>
+<div id="sheet"></div>
+
+<script>
+"use strict";
+/* =================================================================
+   기본 정보
+   ================================================================= */
+const AREAS = [
+  { id: "book",    name: "독서",         icon: "책",   color: "#8a4f3a" },
+  { id: "content", name: "콘텐츠",       icon: "영상", color: "#4f6a7a" },
+  { id: "lang",    name: "외국어",       icon: "Aa",   color: "#5e7344" },
+  { id: "code",    name: "코딩·IT",      icon: "</>",  color: "#6f4f6a" },
+  { id: "cert",    name: "자격증·시험",  icon: "시험", color: "#a8742f" },
+  { id: "hobby",   name: "취미·생활기술", icon: "취미", color: "#7d6a4c" }
+];
+const STATUSES = ["진행 중", "읽는 중", "완료"];
+const INTERVALS = [1, 3, 7];           // 맞히면 1일 → 3일 → 7일 뒤 다시
+const XP = { correct: 10, log: 5, record: 20, goalStep: 15 };
+const PHOTOS = { home: "images/home-garden.jpg", login: "images/sea-cove.jpg", done: "images/sea-bay.jpg" };
+
+const area = id => AREAS.find(a => a.id === id) || AREAS[0];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;   // 현지 날짜(한국 시간)
+const today = () => ymd(new Date());
+const addDays = (n, from) => { const d = from ? new Date(from + "T00:00:00") : new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const daysUntil = s => Math.round((new Date(s + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2100); };
+
+/* =================================================================
+   샘플 데이터 (처음 사용할 때 / "샘플 넣기" 버튼)
+   ================================================================= */
+/* =================================================================
+   외국어 학습 자료 — 스페인어 기초 · 영어 기본 문법
+   요약(summary)은 한 줄씩 넘겨 보는 설명 카드, 예문은 "원문 — 해석"
+   ================================================================= */
+const LANG_PACK = [
+  /* ---------------- 스페인어 기초 ---------------- */
+  { title: "스페인어 01 · 인사와 자기소개", author: "스페인어 기초", tags: ["스페인어", "기초", "인사"],
+    memo: "처음 만났을 때 바로 쓰는 인사, 안부, 이름 말하기를 익혀요. 스페인어는 질문·감탄 문장 앞에 거꾸로 된 ¿ ¡ 를 붙여요.",
+    summary: [
+      "Hola(올라) = 안녕하세요. h는 소리를 내지 않아요.",
+      "시간대 인사: Buenos días(부에노스 디아스, 아침) · Buenas tardes(부에나스 따르데스, 오후) · Buenas noches(부에나스 노체스, 밤·잘 자요)",
+      "안부: ¿Cómo estás?(꼬모 에스따스, 잘 지내?) → Bien, gracias. ¿Y tú?(좋아, 고마워. 너는?)",
+      "이름: Me llamo ~(메 야모, 내 이름은 ~) / Soy ~(소이, 나는 ~야). 이름 묻기: ¿Cómo te llamas?",
+      "반가워요: Mucho gusto(무초 구스또). 남자는 Encantado, 여자는 Encantada 라고도 해요.",
+      "헤어질 때: Adiós(아디오스) · Hasta luego(아스따 루에고, 또 봐요) · Hasta mañana(아스따 마냐나, 내일 봐요)"],
+    concepts: ["Hola", "Buenos días", "¿Cómo estás?", "Me llamo", "Mucho gusto", "Hasta luego"],
+    apply_note: "거울 앞에서 '¡Hola! Me llamo ○○. Mucho gusto.'를 3번 소리 내어 말해 보기.",
+    examples: ["¡Hola! Me llamo Minji. — 안녕! 내 이름은 민지야.", "¿Cómo te llamas? — 이름이 뭐예요?", "Mucho gusto. Soy de Corea. — 반가워요. 저는 한국에서 왔어요.",
+      "Buenas noches, hasta mañana. — 잘 자, 내일 봐.", "¿Cómo estás? — Muy bien, gracias. — 잘 지내? / 아주 잘 지내, 고마워."],
+    quiz: [
+      { q: "오후(점심 이후)에 하는 인사는?", choices: ["Buenos días", "Buenas tardes", "Buenas noches", "Hasta luego"], answer: 1, explain: "tarde는 오후예요. Buenas noches는 밤 인사이자 '잘 자요'." },
+      { q: "'내 이름은 ~이에요'는?", choices: ["¿Cómo estás?", "Me llamo ~", "Mucho gusto", "Adiós"], answer: 1, explain: "Me llamo ~ = 나를 ~라고 불러요 → 내 이름은 ~." },
+      { q: "스페인어 질문 문장의 특징은?", choices: ["끝에만 ? 를 쓴다", "앞에 ¿, 끝에 ? 를 쓴다", "물음표를 쓰지 않는다", "앞에만 ? 를 쓴다"], answer: 1, explain: "¿Cómo estás? 처럼 앞뒤로 써요. 감탄문도 ¡ ! 로 감싸요." }] },
+
+  { title: "스페인어 02 · 알파벳과 발음 규칙", author: "스페인어 기초", tags: ["스페인어", "기초", "발음"],
+    memo: "스페인어는 글자대로 읽는 언어예요. 규칙 몇 가지만 알면 처음 보는 단어도 읽을 수 있어요.",
+    summary: [
+      "모음 a·e·i·o·u는 언제나 '아·에·이·오·우'로 짧고 분명하게 읽어요.",
+      "h는 소리가 없어요: hola(올라), hotel(오뗄).",
+      "ñ = '냐·녜·뇨' 소리: España(에스빠냐), mañana(마냐나). ll은 '야·쟈' 소리: llamo(야모).",
+      "j와 ge·gi는 목 안쪽에서 내는 'ㅎ': jamón(하몬), gente(헨떼). ga·go·gu는 'ㄱ': gato(가또).",
+      "c: ca·co·cu는 'ㄲ'(casa 까사), ce·ci와 z는 'ㅅ'(중남미) 또는 영어 th 소리(스페인): cena(세나).",
+      "r는 혀를 한 번 튕기고, 단어 첫 r와 rr는 길게 굴려요: pero(뻬로, 그러나) / perro(뻬ㄹ로, 개).",
+      "강세: 모음·n·s로 끝나면 끝에서 두 번째 음절, 그 밖의 자음이면 마지막 음절. á처럼 표시가 있으면 그 자리!"],
+    concepts: ["다섯 모음", "묵음 h", "ñ", "ll", "j", "r / rr", "강세 규칙"],
+    apply_note: "España, mañana, jamón, perro 를 규칙대로 소리 내어 읽고 녹음해 보기.",
+    examples: ["Hola, hotel, hora — 올라, 오뗄, 오라 (h는 묵음)", "Mañana voy a España. — 내일 스페인에 가요.", "El perro come jamón. — 개가 하몬을 먹어요.", "casa(까사) / cena(세나) / gente(헨떼) / gato(가또)"],
+    quiz: [
+      { q: "hola 의 h 는 어떻게 읽나요?", choices: ["ㅎ로 읽는다", "읽지 않는다", "ㄱ으로 읽는다", "길게 읽는다"], answer: 1, explain: "스페인어 h는 항상 묵음이에요." },
+      { q: "'pero'와 'perro'의 차이는?", choices: ["뜻이 같다", "rr은 혀를 길게 굴린다", "rr은 묵음이다", "pero가 더 길게 굴린다"], answer: 1, explain: "pero=그러나, perro=개. rr은 여러 번 굴리는 소리예요." },
+      { q: "'gente'의 ge 발음에 가장 가까운 것은?", choices: ["게", "헤", "제", "케"], answer: 1, explain: "ge·gi는 목 안쪽의 ㅎ 소리예요. ga·go·gu는 ㄱ." }] },
+
+  { title: "스페인어 03 · 숫자 0~100과 나이", author: "스페인어 기초", tags: ["스페인어", "기초", "숫자"],
+    memo: "숫자는 가격, 시간, 나이, 전화번호에 꼭 필요해요. 30부터는 '십의 자리 + y + 일의 자리'로 만들어요.",
+    summary: [
+      "0~10: cero, uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez",
+      "11~15: once, doce, trece, catorce, quince (따로 외워요)",
+      "16~19: dieci + 숫자 → dieciséis, diecisiete, dieciocho, diecinueve",
+      "20 veinte, 21~29는 붙여 써요: veintiuno, veintidós, veintitrés …",
+      "30 treinta, 40 cuarenta, 50 cincuenta, 60 sesenta, 70 setenta, 80 ochenta, 90 noventa",
+      "31부터는 y(그리고)로 연결: treinta y uno(31), cuarenta y siete(47)",
+      "100은 cien, 101부터는 ciento uno … 나이는 tener 동사: Tengo veinticinco años.(25살이에요)"],
+    concepts: ["cero~diez", "once~quince", "dieci-", "veinti-", "treinta y …", "cien", "Tengo ~ años"],
+    apply_note: "오늘 본 가격·시간·버스 번호를 스페인어로 속으로 말해 보기.",
+    examples: ["Tengo treinta y dos años. — 저는 서른두 살이에요.", "¿Cuántos años tienes? — 몇 살이에요?", "Son quince euros. — 15유로예요.", "Mi número es cero, uno, cero… — 제 번호는 0, 1, 0…이에요."],
+    quiz: [
+      { q: "15 는?", choices: ["cinco", "quince", "cincuenta", "dieciséis"], answer: 1, explain: "11~15는 once, doce, trece, catorce, quince." },
+      { q: "47 은?", choices: ["cuarenta siete", "cuarentaysiete", "cuarenta y siete", "cuatro y siete"], answer: 2, explain: "31부터는 '십의 자리 y 일의 자리'로 띄어 써요." },
+      { q: "'저는 20살이에요'는?", choices: ["Soy veinte años.", "Tengo veinte años.", "Estoy veinte años.", "Hay veinte años."], answer: 1, explain: "나이는 tener(가지다)를 써서 '20년을 가지고 있다'고 말해요." }] },
+
+  { title: "스페인어 04 · ser 와 estar (둘 다 '~이다')", author: "스페인어 기초", tags: ["스페인어", "기초", "동사"],
+    memo: "영어 be동사에 해당하는 동사가 두 개예요. ser는 변하지 않는 본질, estar는 지금의 상태와 위치!",
+    summary: [
+      "ser = 정체·국적·직업·성격·생김새·시간처럼 그 사람(사물)의 본질을 말할 때.",
+      "ser 현재형: yo soy, tú eres, él/ella/usted es, nosotros somos, vosotros sois, ellos/ustedes son",
+      "estar = 기분·몸 상태·위치처럼 지금 그런 상태일 때.",
+      "estar 현재형: yo estoy, tú estás, él/ella/usted está, nosotros estamos, vosotros estáis, ellos/ustedes están",
+      "위치는 estar: El libro está en la mesa.(책은 탁자 위에 있어요)",
+      "같은 형용사라도 뜻이 달라져요: Es aburrido.(지루한 사람이다) / Está aburrido.(지금 지루해한다)"],
+    concepts: ["ser = 본질", "estar = 상태·위치", "soy / eres / es", "estoy / estás / está"],
+    apply_note: "나를 소개하는 문장 3개(ser)와 지금 기분 문장 1개(estar)를 써 보기.",
+    examples: ["Soy coreana. Soy profesora. — 저는 한국인이에요. 선생님이에요.", "Estoy cansado hoy. — 오늘 피곤해요.", "¿Dónde está el baño? — 화장실이 어디예요?", "Ella es simpática, pero hoy está triste. — 그녀는 다정한 사람인데 오늘은 슬퍼요."],
+    quiz: [
+      { q: "'나는 (지금) 피곤해'는?", choices: ["Soy cansado.", "Estoy cansado.", "Es cansado.", "Tengo cansado."], answer: 1, explain: "피곤함은 지금의 상태 → estar." },
+      { q: "'그녀는 의사다'는?", choices: ["Ella está médica.", "Ella es médica.", "Ella estoy médica.", "Ella son médica."], answer: 1, explain: "직업은 본질 → ser. 3인칭 단수는 es." },
+      { q: "'역은 어디에 있어요?' 빈칸: ¿Dónde ___ la estación?", choices: ["es", "está", "son", "soy"], answer: 1, explain: "위치는 estar → está." }] },
+
+  { title: "스페인어 05 · 규칙 동사 현재형 (-ar · -er · -ir)", author: "스페인어 기초", tags: ["스페인어", "기초", "동사"],
+    memo: "동사 원형은 -ar, -er, -ir 셋 중 하나로 끝나요. 어미만 바꾸면 '누가' 하는지 알 수 있어서 주어를 자주 생략해요.",
+    summary: [
+      "-ar 동사 hablar(말하다): hablo, hablas, habla, hablamos, habláis, hablan",
+      "-er 동사 comer(먹다): como, comes, come, comemos, coméis, comen",
+      "-ir 동사 vivir(살다): vivo, vives, vive, vivimos, vivís, viven",
+      "순서는 나 · 너 · 그/그녀/당신 · 우리 · 너희 · 그들/당신들",
+      "주어는 어미로 알 수 있어서 보통 생략해요: Hablo español.(나는 스페인어를 해요)",
+      "부정은 동사 바로 앞에 no: No como carne.(고기를 안 먹어요). 질문은 끝을 올려 말하면 돼요."],
+    concepts: ["-ar / -er / -ir", "hablo · como · vivo", "주어 생략", "no + 동사"],
+    apply_note: "trabajar(일하다), aprender(배우다), escribir(쓰다)를 6개 인칭으로 바꿔 써 보기.",
+    examples: ["Hablo un poco de español. — 스페인어를 조금 해요.", "¿Dónde vives? — Vivo en Seúl. — 어디 살아? / 서울에 살아.", "Comemos juntos los domingos. — 우리는 일요일마다 같이 먹어요.", "No trabajo los sábados. — 토요일에는 일하지 않아요."],
+    quiz: [
+      { q: "comer 의 '나(yo)' 형태는?", choices: ["come", "como", "comes", "comemos"], answer: 1, explain: "-er 동사 1인칭 단수 어미는 -o → como." },
+      { q: "vivir 의 '우리(nosotros)' 형태는?", choices: ["vivemos", "vivimos", "viven", "vivís"], answer: 1, explain: "-ir 동사 nosotros는 -imos." },
+      { q: "'나는 영어를 못 해(안 해)'는?", choices: ["Hablo no inglés.", "No hablo inglés.", "Hablo inglés no.", "No hablas inglés."], answer: 1, explain: "no는 동사 바로 앞에 와요. 1인칭은 hablo." }] },
+
+  { title: "스페인어 06 · 꼭 필요한 동사 tener · ir · querer와 의문사", author: "스페인어 기초", tags: ["스페인어", "기초", "동사", "의문사"],
+    memo: "자주 쓰는 불규칙 동사 3개와 의문사만 알아도 여행·일상 대화의 대부분을 시작할 수 있어요.",
+    summary: [
+      "tener(가지다): tengo, tienes, tiene, tenemos, tenéis, tienen → Tengo hambre.(배고파요)",
+      "tener que + 동사원형 = ~해야 한다: Tengo que estudiar.(공부해야 해요)",
+      "ir(가다): voy, vas, va, vamos, vais, van → Voy a casa.(집에 가요)",
+      "ir a + 동사원형 = ~할 거예요(가까운 미래): Voy a comer.(먹을 거예요)",
+      "querer(원하다): quiero, quieres, quiere, queremos, queréis, quieren → Quiero un café.(커피 한 잔 주세요/원해요)",
+      "의문사: ¿Qué?(무엇) ¿Quién?(누구) ¿Dónde?(어디) ¿Cuándo?(언제) ¿Cómo?(어떻게) ¿Por qué?(왜) ¿Cuánto?(얼마)"],
+    concepts: ["tener / tener que", "ir / ir a + 원형", "querer", "qué · dónde · cuándo · cuánto"],
+    apply_note: "카페에서 쓸 문장 'Quiero un café, por favor. ¿Cuánto es?'를 외워 두기.",
+    examples: ["Quiero un café con leche, por favor. — 카페라테 한 잔 주세요.", "¿Cuánto cuesta? — 얼마예요?", "Mañana voy a estudiar español. — 내일 스페인어를 공부할 거예요.", "Tengo que trabajar hoy. — 오늘 일해야 해요.", "¿Dónde está la parada? — 정류장이 어디예요?"],
+    quiz: [
+      { q: "'나는 공부해야 해'는?", choices: ["Quiero estudiar.", "Tengo que estudiar.", "Voy estudiar.", "Estoy que estudiar."], answer: 1, explain: "tener que + 동사원형 = ~해야 한다." },
+      { q: "'Voy a comer.'의 뜻은?", choices: ["먹으러 왔다", "먹을 거예요", "먹고 싶어요", "먹었어요"], answer: 1, explain: "ir a + 동사원형 = 가까운 미래." },
+      { q: "'얼마예요?'에 쓰는 의문사는?", choices: ["¿Qué?", "¿Cuándo?", "¿Cuánto?", "¿Quién?"], answer: 2, explain: "cuánto = 얼마(나). ¿Cuánto cuesta? / ¿Cuánto es?" }] },
+
+  /* ---------------- 영어 기본 문법 ---------------- */
+  { title: "영어 문법 01 · 문장의 5형식", author: "영어 기본 문법", tags: ["영어", "문법", "문장구조"],
+    memo: "영어 문장은 '주어 + 동사' 뒤에 무엇이 오느냐에 따라 다섯 가지 틀로 나뉘어요. 동사가 뒤에 무엇을 데려오는지 보는 눈을 키우는 게 핵심!",
+    summary: [
+      "1형식 S+V: 주어와 동사만으로 완성 → Birds fly.(새는 난다)",
+      "2형식 S+V+C: 보어가 주어를 설명 → She is a nurse. / He looks happy. (be, become, look, seem, feel …)",
+      "3형식 S+V+O: 동사의 대상(목적어) → I love music.",
+      "4형식 S+V+IO+DO: ~에게 ~을 → He gave me a book. (give, send, show, tell, buy …)",
+      "4형식은 3형식으로 바꿀 수 있어요: He gave a book to me. / She bought a cake for me.",
+      "5형식 S+V+O+OC: 목적어를 설명하는 보어 → They call him Tom. / The movie made me sad.",
+      "부사·전치사구(어제, 공원에서 등)는 문장 형식에 포함되지 않는 '꾸밈'이에요."],
+    concepts: ["주어(S)", "동사(V)", "보어(C)", "목적어(O)", "간접·직접목적어", "목적격 보어"],
+    apply_note: "오늘 읽은 영어 문장 3개를 골라 S·V·O·C 표시를 해 보기.",
+    examples: ["The baby smiled. — 아기가 웃었다. (1형식)", "This soup tastes good. — 이 수프는 맛이 좋다. (2형식)", "I finished my homework. — 나는 숙제를 끝냈다. (3형식)", "Can you send me the file? — 나에게 그 파일을 보내 줄래? (4형식)", "Exercise keeps you healthy. — 운동은 너를 건강하게 유지해 준다. (5형식)"],
+    quiz: [
+      { q: "'He looks tired.'는 몇 형식?", choices: ["1형식", "2형식", "3형식", "5형식"], answer: 1, explain: "tired는 주어 He의 상태를 설명하는 보어 → 2형식." },
+      { q: "'She made me a cake.'를 3형식으로 바꾸면?", choices: ["She made a cake to me.", "She made a cake for me.", "She made me for a cake.", "She made to me a cake."], answer: 1, explain: "make, buy, cook은 for, give, send, tell은 to를 써요." },
+      { q: "'The news made her happy.'에서 happy의 역할은?", choices: ["주어", "목적어", "목적격 보어", "부사"], answer: 2, explain: "her(목적어)의 상태를 설명 → 5형식의 목적격 보어." }] },
+
+  { title: "영어 문법 02 · be동사와 일반동사 (부정문·의문문)", author: "영어 기본 문법", tags: ["영어", "문법", "동사"],
+    memo: "영어 동사는 be동사(am/are/is)와 일반동사(go, like …)로 나뉘고, 부정문·의문문을 만드는 방법이 서로 달라요.",
+    summary: [
+      "be동사: I am / You·We·They are / He·She·It is. 과거는 was(단수), were(복수·you)",
+      "be동사 부정: 뒤에 not → She is not(isn't) busy. 의문: 앞으로 → Is she busy?",
+      "일반동사 현재: 주어가 3인칭 단수(he, she, it, 사람 1명)면 -s/-es → She works. He watches TV.",
+      "-es 붙는 경우: -s, -sh, -ch, -x, -o 로 끝날 때(goes, fixes). 자음+y는 y→ies(study→studies). have→has",
+      "일반동사 부정: do/does not + 동사원형 → I don't like it. / He doesn't(=does not) eat meat.",
+      "일반동사 의문: Do/Does + 주어 + 동사원형? → Does she live here? 과거는 did: Did you call me?",
+      "주의: does, did 뒤에는 항상 동사원형! (He doesn't likes ✗ → He doesn't like ✓)"],
+    concepts: ["am / are / is", "3인칭 단수 -s", "don't / doesn't", "Do / Does / Did + 원형"],
+    apply_note: "가족 한 명에 대해 He/She 로 시작하는 현재형 문장 3개를 써 보기 (-s 확인!).",
+    examples: ["I'm not hungry now. — 나 지금 배 안 고파.", "My brother studies every night. — 남동생은 매일 밤 공부한다.", "Does your sister drive? — 너희 언니(누나) 운전해?", "We didn't go out yesterday. — 우리는 어제 외출하지 않았다.", "Were you at home last night? — 어젯밤에 집에 있었어?"],
+    quiz: [
+      { q: "빈칸: She ___ coffee every morning.", choices: ["drink", "drinks", "drinking", "is drink"], answer: 1, explain: "주어 She는 3인칭 단수 → drinks." },
+      { q: "맞는 문장은?", choices: ["He doesn't likes cats.", "He don't like cats.", "He doesn't like cats.", "He not like cats."], answer: 2, explain: "does not 뒤에는 동사원형." },
+      { q: "'너 어제 그 영화 봤어?'는?", choices: ["Do you saw the movie yesterday?", "Did you see the movie yesterday?", "Did you saw the movie yesterday?", "Were you see the movie yesterday?"], answer: 1, explain: "과거 의문문은 Did + 주어 + 동사원형." }] },
+
+  { title: "영어 문법 03 · 현재시제 vs 현재진행", author: "영어 기본 문법", tags: ["영어", "문법", "시제"],
+    memo: "현재시제는 '늘·보통' 그런 일, 현재진행은 '지금 바로' 하고 있는 일이에요.",
+    summary: [
+      "현재시제: 습관·반복·사실·일정 → I get up at 7. / Water boils at 100°C.",
+      "현재시제와 잘 쓰는 말: always, usually, often, sometimes, never, every day",
+      "현재진행 am/are/is + -ing: 말하는 지금 진행 중 → I'm reading a book now.",
+      "요즘 일시적으로 하는 일도 진행형: I'm learning Spanish these days.",
+      "-ing 만들기: make→making(e 빼기), run→running(자음 하나 더), lie→lying",
+      "상태 동사는 보통 진행형으로 안 써요: know, like, want, need, believe, have(가지다) → I know him.(✗ I'm knowing)"],
+    concepts: ["습관·사실 = 현재", "지금 진행 = be + -ing", "빈도부사", "상태 동사"],
+    apply_note: "내 평소 하루(현재) 3문장과 지금 하고 있는 일(진행) 1문장 쓰기.",
+    examples: ["I usually walk to work. — 나는 보통 걸어서 출근한다.", "Look! It's snowing. — 봐! 눈이 오고 있어.", "She works at a bank, but today she's working from home. — 그녀는 은행에서 일하지만 오늘은 재택근무 중이다.", "I want some water. — 물 좀 마시고 싶어. (✗ I'm wanting)"],
+    quiz: [
+      { q: "빈칸: Be quiet! The baby ___.", choices: ["sleeps", "is sleeping", "sleep", "slept"], answer: 1, explain: "'조용히 해!' = 지금 자고 있다 → 현재진행." },
+      { q: "빈칸: He ___ tennis every Sunday.", choices: ["plays", "is playing", "play", "playing"], answer: 0, explain: "every Sunday = 반복되는 습관 → 현재시제." },
+      { q: "틀린 문장은?", choices: ["I know the answer.", "I'm knowing the answer.", "She likes jazz.", "They need help."], answer: 1, explain: "know는 상태 동사라 진행형을 쓰지 않아요." }] },
+
+  { title: "영어 문법 04 · 과거시제 vs 과거진행", author: "영어 기본 문법", tags: ["영어", "문법", "시제"],
+    memo: "과거시제는 과거에 '끝난 일', 과거진행은 과거 어느 순간에 '하고 있던 일'이에요. 둘을 같이 쓰면 이야기가 생생해져요.",
+    summary: [
+      "과거시제: 과거에 일어나 끝난 일 → I visited Busan last year.",
+      "규칙 동사는 -ed: play→played, study→studied, stop→stopped",
+      "자주 쓰는 불규칙 동사: go→went, come→came, see→saw, eat→ate, have→had, make→made, take→took, buy→bought, get→got",
+      "과거진행 was/were + -ing: 과거 그 순간 진행 중 → At 9 last night, I was watching TV.",
+      "길게 진행 중이던 일(과거진행) + 중간에 끼어든 일(과거) → I was cooking when the phone rang.",
+      "while + 진행형: While I was walking, it started to rain."],
+    concepts: ["-ed 과거", "불규칙 동사", "was/were + -ing", "when / while"],
+    apply_note: "어제 있었던 일을 과거시제 3문장, '~하고 있을 때 ~했다' 1문장으로 써 보기.",
+    examples: ["We went to the beach last summer. — 우리는 지난여름 바다에 갔다.", "What were you doing at 8 p.m.? — 저녁 8시에 뭐 하고 있었어?", "I was taking a shower when you called. — 네가 전화했을 때 샤워하고 있었어.", "She didn't buy anything. — 그녀는 아무것도 사지 않았다."],
+    quiz: [
+      { q: "eat 의 과거형은?", choices: ["eated", "ate", "eaten", "eat"], answer: 1, explain: "eat - ate - eaten." },
+      { q: "빈칸: I ___ dinner when he arrived.", choices: ["cooked", "was cooking", "am cooking", "cook"], answer: 1, explain: "그가 도착한 순간 '요리하고 있던 중' → 과거진행." },
+      { q: "'나는 어제 영화를 봤다'는?", choices: ["I see a movie yesterday.", "I saw a movie yesterday.", "I have seen a movie yesterday.", "I was see a movie yesterday."], answer: 1, explain: "yesterday(끝난 과거 시점) → 단순 과거 saw." }] },
+
+  { title: "영어 문법 05 · 현재완료 (have + p.p.)", author: "영어 기본 문법", tags: ["영어", "문법", "시제"],
+    memo: "현재완료는 '과거에 시작된 일이 지금과 연결'될 때 써요. 한국어에 딱 맞는 시제가 없어서 용법 4가지로 익히면 쉬워요.",
+    summary: [
+      "형태: have/has + 과거분사(p.p.) → I have finished. / She has gone.",
+      "경험(~한 적 있다): Have you ever been to Japan? / I've never eaten sushi. (ever, never, before, once)",
+      "계속(쭉 ~해 왔다): I have lived here for 5 years. / since 2020 (for + 기간, since + 시작 시점)",
+      "완료(막 ~했다): I've just finished my report. / Has he arrived yet? (just, already, yet)",
+      "결과(~해 버려서 지금 …): She has lost her key.(열쇠를 잃어버려서 지금 없다)",
+      "주의: yesterday, last week, ago 처럼 '끝난 과거 시점'과는 못 써요 → I saw him yesterday.(✗ have seen)",
+      "have been to(가 본 적 있다) vs have gone to(가 버려서 여기 없다)"],
+    concepts: ["have + p.p.", "경험·계속·완료·결과", "for / since", "just / already / yet", "과거 시점 X"],
+    apply_note: "'I have ~ for/since ~' 로 내가 오래 해 온 일 2가지 쓰기.",
+    examples: ["I have known her since high school. — 고등학교 때부터 그녀를 알아 왔다.", "Have you ever tried Mexican food? — 멕시코 음식 먹어 본 적 있어?", "He has already left the office. — 그는 이미 사무실을 떠났다.", "I haven't decided yet. — 아직 결정 못 했어.", "We have worked together for three years. — 우리는 3년째 함께 일하고 있다."],
+    quiz: [
+      { q: "빈칸: I ___ in Seoul since 2019.", choices: ["live", "lived", "have lived", "am living"], answer: 2, explain: "since(~이래로)는 지금까지 계속 → 현재완료." },
+      { q: "틀린 문장은?", choices: ["I have seen that movie.", "I have seen that movie last week.", "I saw that movie last week.", "Have you seen that movie?"], answer: 1, explain: "last week(끝난 과거 시점)는 단순 과거와 써요." },
+      { q: "'그는 파리에 가 버렸다(지금 여기 없다)'는?", choices: ["He has been to Paris.", "He has gone to Paris.", "He went to Paris ago.", "He is go to Paris."], answer: 1, explain: "have gone to = 가 버려서 지금 없음. have been to = 가 본 적 있음." }] },
+
+  { title: "영어 문법 06 · 미래 표현 (will · be going to · 현재진행)", author: "영어 기본 문법", tags: ["영어", "문법", "시제"],
+    memo: "미래를 말하는 방법은 여러 가지예요. '언제 정했는지'와 '얼마나 확실한지'로 골라 써요.",
+    summary: [
+      "will + 동사원형: 말하는 순간 결정한 일·약속·예측 → I'll help you. / It will be cold tomorrow.",
+      "be going to + 동사원형: 미리 정해 둔 계획 → I'm going to visit my grandma this weekend.",
+      "be going to: 지금 보이는 근거가 있는 예측 → Look at the clouds. It's going to rain.",
+      "현재진행형: 약속·예약처럼 확정된 가까운 일정 → I'm meeting Jake at 6.",
+      "부정: won't(=will not), I'm not going to … 의문: Will you …? / Are you going to …?",
+      "시간·조건 부사절(when, if, after …)에서는 미래라도 현재형: If it rains tomorrow, I'll stay home."],
+    concepts: ["will", "be going to", "현재진행 = 확정 일정", "won't", "if/when + 현재형"],
+    apply_note: "이번 주말 계획 2개(be going to), 지금 결심 1개(will) 써 보기.",
+    examples: ["The phone is ringing. — I'll get it. — 전화 온다. / 내가 받을게.", "We're going to move next month. — 우리 다음 달에 이사 갈 거야.", "I'm having lunch with my boss tomorrow. — 내일 상사와 점심 약속이 있어.", "I won't tell anyone. — 아무한테도 말 안 할게.", "Call me when you arrive. — 도착하면 전화해. (✗ will arrive)"],
+    quiz: [
+      { q: "이미 세워 둔 계획에 가장 자연스러운 것은?", choices: ["I'll visit Jeju next week.", "I'm going to visit Jeju next week.", "I visit Jeju next week.", "I visited Jeju next week."], answer: 1, explain: "미리 정한 계획은 be going to가 자연스러워요." },
+      { q: "빈칸: If it ___ tomorrow, we'll cancel the trip.", choices: ["will rain", "rains", "rained", "is going to rain"], answer: 1, explain: "조건의 if절에서는 미래라도 현재형." },
+      { q: "'I won't be late.'의 뜻은?", choices: ["늦고 싶지 않아", "늦지 않을게", "늦었었어", "늦으면 안 돼"], answer: 1, explain: "won't = will not, 약속·의지." }] },
+
+  { title: "영어 문법 07 · 조동사 ① can · could · may · might", author: "영어 기본 문법", tags: ["영어", "문법", "조동사"],
+    memo: "조동사는 동사 앞에서 '능력·허락·가능성' 같은 말하는 사람의 판단을 더해 줘요. 조동사 뒤에는 항상 동사원형!",
+    summary: [
+      "can: 능력(~할 수 있다) → I can swim. / 허락(~해도 된다) → You can sit here.",
+      "can의 과거 = could: I could read when I was four. 미래 능력 = will be able to",
+      "부탁: Can you …?(편하게) → Could you …?(더 공손하게) / May I …?(허락을 정중히 구할 때)",
+      "may / might: ~일지도 모른다(추측). might가 조금 더 약한 가능성 → It may rain. / He might be busy.",
+      "부정: can't(~할 수 없다, ~일 리 없다), may not(~이 아닐지도 / ~하면 안 된다)",
+      "조동사는 두 개를 겹쳐 쓰지 않아요: will can ✗ → will be able to ✓, 3인칭이어도 -s 없음: He can drive."],
+    concepts: ["조동사 + 동사원형", "can / could", "May I …?", "may / might 추측", "be able to"],
+    apply_note: "공손한 부탁 문장 'Could you …?' 3개를 업무·생활 상황에 맞춰 만들어 보기.",
+    examples: ["Could you speak a little slower? — 조금만 천천히 말씀해 주시겠어요?", "May I ask a question? — 질문 하나 해도 될까요?", "She can't be at home. Her car is gone. — 그녀가 집에 있을 리 없어. 차가 없잖아.", "I might be a little late. — 조금 늦을지도 몰라.", "You will be able to speak English soon. — 곧 영어를 할 수 있게 될 거예요."],
+    quiz: [
+      { q: "가장 공손한 부탁은?", choices: ["Open the door.", "Can you open the door?", "Could you open the door?", "You open the door."], answer: 2, explain: "Could you …? 가 Can you …? 보다 공손해요." },
+      { q: "맞는 문장은?", choices: ["He cans swim.", "He can swims.", "He can swim.", "He can to swim."], answer: 2, explain: "조동사는 -s가 없고, 뒤에 동사원형이 와요." },
+      { q: "'내년에는 운전할 수 있을 거야'는?", choices: ["I will can drive next year.", "I will be able to drive next year.", "I can will drive next year.", "I could drive next year."], answer: 1, explain: "조동사 두 개는 못 겹쳐요 → will be able to." }] },
+
+  { title: "영어 문법 08 · 조동사 ② must · have to · should · had better", author: "영어 기본 문법", tags: ["영어", "문법", "조동사"],
+    memo: "'~해야 한다'도 강도와 느낌이 다 달라요. 의무·충고·강한 경고를 구분해 써요.",
+    summary: [
+      "must: 강한 의무(말하는 사람이 느끼는 필요·규칙) → You must wear a seat belt.",
+      "have to: 외부 사정 때문에 해야 함, 회화에서 가장 흔함 → I have to work tomorrow. 과거는 had to",
+      "부정은 뜻이 완전히 달라요: must not = ~하면 안 된다(금지) / don't have to = ~할 필요 없다",
+      "should: 충고·권유(~하는 게 좋겠다) → You should see a doctor.",
+      "had better: 안 하면 곤란해진다는 강한 경고 → You'd better hurry, or you'll miss the bus.",
+      "must는 '~임에 틀림없다'(강한 추측)도 돼요 → She must be tired. 반대는 can't be"],
+    concepts: ["must", "have to / had to", "must not vs don't have to", "should", "had better", "must be 추측"],
+    apply_note: "친구에게 하는 조언 2개(should), 회사 규칙 1개(must not) 써 보기.",
+    examples: ["You must not smoke here. — 여기서 담배 피우면 안 됩니다.", "You don't have to come early. — 일찍 올 필요 없어요.", "I had to stay late yesterday. — 어제 늦게까지 남아 있어야 했어.", "You should drink more water. — 물을 더 마시는 게 좋겠어.", "He's been working all day. He must be exhausted. — 하루 종일 일했으니 틀림없이 지쳤을 거야."],
+    quiz: [
+      { q: "'오늘은 일할 필요 없어'는?", choices: ["I must not work today.", "I don't have to work today.", "I should not work today.", "I had better not work today."], answer: 1, explain: "don't have to = 필요 없음. must not은 금지예요." },
+      { q: "충고(~하는 게 좋겠어)에 맞는 것은?", choices: ["You must see a dentist.", "You should see a dentist.", "You have to seeing a dentist.", "You had better to see a dentist."], answer: 1, explain: "가벼운 충고는 should." },
+      { q: "'have to'의 과거형은?", choices: ["must", "had to", "have had to", "musted"], answer: 1, explain: "must는 과거형이 없어서 had to를 써요." }] },
+
+  { title: "영어 문법 09 · 수동태 (be + p.p.)", author: "영어 기본 문법", tags: ["영어", "문법", "수동태"],
+    memo: "'누가 했는지'보다 '무엇이 당했는지'가 중요할 때 수동태를 써요. 뉴스·설명문에서 아주 자주 나와요.",
+    summary: [
+      "형태: be동사 + 과거분사(p.p.) (+ by 행위자) → This bridge was built in 1990.",
+      "능동 → 수동: 목적어를 주어로, 동사를 be + p.p.로, 원래 주어는 by ~ (중요하지 않으면 생략)",
+      "시제는 be동사로 표시: is made(현재) / was made(과거) / will be made(미래) / has been made(완료) / is being made(진행)",
+      "조동사 + be + p.p.: The work must be done today.",
+      "by 말고 다른 전치사를 쓰는 표현: be interested in, be covered with, be made of/from, be known for, be surprised at",
+      "목적어가 없는 동사(1·2형식: happen, arrive, look)는 수동태가 안 돼요 → The accident happened.(✗ was happened)"],
+    concepts: ["be + p.p.", "by + 행위자", "시제별 수동태", "조동사 + be + p.p.", "be interested in"],
+    apply_note: "주변 물건 3개로 '~ is made in/of ~' 문장 만들어 보기.",
+    examples: ["English is spoken in many countries. — 영어는 많은 나라에서 사용된다.", "My phone was stolen last night. — 어젯밤 내 휴대폰을 도난당했다.", "The meeting has been canceled. — 회의가 취소되었다.", "I'm interested in history. — 나는 역사에 관심이 있다.", "The results will be announced tomorrow. — 결과는 내일 발표될 것이다."],
+    quiz: [
+      { q: "'Tom wrote this song.'을 수동태로?", choices: ["This song wrote by Tom.", "This song was written by Tom.", "This song is wrote by Tom.", "This song was writing by Tom."], answer: 1, explain: "과거 + 수동 → was + written(p.p.)." },
+      { q: "빈칸: The room ___ every day.", choices: ["cleans", "is cleaned", "is cleaning", "cleaned"], answer: 1, explain: "방은 '청소되는' 것 + 매일(현재) → is cleaned." },
+      { q: "틀린 문장은?", choices: ["The car was repaired.", "The accident was happened yesterday.", "The book is known for its ending.", "Dinner will be served at 7."], answer: 1, explain: "happen은 목적어가 없는 동사라 수동태가 없어요." }] },
+
+  { title: "영어 문법 10 · to부정사 (명사·형용사·부사 역할)", author: "영어 기본 문법", tags: ["영어", "문법", "준동사"],
+    memo: "to + 동사원형은 문장 안에서 명사·형용사·부사처럼 변신해요. 역할만 알아보면 해석이 쉬워져요.",
+    summary: [
+      "명사 역할(~하는 것): To learn a language takes time. / My goal is to pass the exam. / I want to travel.",
+      "to부정사를 목적어로 쓰는 동사: want, hope, plan, decide, need, promise, agree, expect, learn",
+      "형용사 역할(~할, ~하는): 명사 뒤에서 꾸밈 → I need something to drink. / I have a lot of work to do.",
+      "부사 역할 ① 목적(~하기 위해): I went to the store to buy milk.",
+      "부사 역할 ② 감정의 원인: I'm glad to see you. ③ 결과: He grew up to be a doctor.",
+      "가주어 it: It is important to sleep well.(잠을 잘 자는 것은 중요하다) / 의미상 주어: It's hard for me to wake up early.",
+      "too ~ to(너무 ~해서 …할 수 없다) / ~ enough to(…할 만큼 충분히 ~한)"],
+    concepts: ["to + 동사원형", "명사 · 형용사 · 부사 역할", "want/decide to", "가주어 it", "too ~ to / enough to"],
+    apply_note: "'I want to ~', 'I study English to ~' 로 내 목표 문장 2개 쓰기.",
+    examples: ["I decided to quit sugar. — 나는 설탕을 끊기로 결심했다.", "She has no time to rest. — 그녀는 쉴 시간이 없다.", "He studies hard to get a better job. — 그는 더 좋은 직장을 얻기 위해 열심히 공부한다.", "It's not easy to save money. — 돈을 모으는 것은 쉽지 않다.", "This box is too heavy to lift. — 이 상자는 너무 무거워서 들 수 없다."],
+    quiz: [
+      { q: "'I need a pen to write with.'에서 to write의 역할은?", choices: ["명사", "형용사", "부사(목적)", "동사"], answer: 1, explain: "a pen을 꾸며 '쓸 펜' → 형용사 역할." },
+      { q: "빈칸: She saved money ___ a car.", choices: ["buy", "to buy", "buying", "bought"], answer: 1, explain: "'차를 사기 위해' → 목적의 to부정사." },
+      { q: "'그 문제는 너무 어려워서 풀 수 없다'는?", choices: ["The problem is too difficult to solve.", "The problem is enough difficult to solve.", "The problem is very difficult solving.", "The problem is too difficult solve."], answer: 0, explain: "too + 형용사 + to부정사 = 너무 ~해서 …할 수 없다." }] },
+
+  { title: "영어 문법 11 · 동명사 (-ing) 와 to부정사 고르기", author: "영어 기본 문법", tags: ["영어", "문법", "준동사"],
+    memo: "동명사(동사+ing)는 '~하는 것'이라는 명사예요. 어떤 동사 뒤에 -ing가 오고 어떤 동사 뒤에 to가 오는지가 시험 단골!",
+    summary: [
+      "동명사 = 동사 + ing, 명사처럼 주어·목적어·보어 → Swimming is good exercise.",
+      "동명사만 목적어로: enjoy, finish, mind, avoid, give up, keep, practice, suggest → I enjoy cooking.",
+      "to부정사만 목적어로: want, hope, decide, plan, promise, need, expect → I hope to see you.",
+      "둘 다 되고 뜻도 같음: like, love, hate, start, begin, continue → It started raining / to rain.",
+      "둘 다 되지만 뜻이 다름: remember/forget -ing(~했던 것) vs to(~할 것), stop -ing(~하던 것을 멈추다) vs stop to(~하려고 멈추다), try -ing(시험 삼아 해 보다) vs try to(애쓰다)",
+      "전치사 뒤에는 항상 동명사: I'm good at drawing. / Thank you for helping me. / look forward to seeing you"],
+    concepts: ["동명사 = ~하는 것", "enjoy/finish + -ing", "want/decide + to", "remember·stop·try 차이", "전치사 + -ing"],
+    apply_note: "'I enjoy ~ing' 와 'I want to ~' 로 나에 대한 문장 2개씩 쓰기.",
+    examples: ["Would you mind opening the window? — 창문 좀 열어 주시겠어요?", "I finally gave up smoking. — 나는 마침내 담배를 끊었다.", "Remember to lock the door. — 문 잠그는 거 잊지 마.", "I remember meeting her before. — 전에 그녀를 만났던 게 기억나.", "He stopped to buy some coffee. — 그는 커피를 사려고 멈췄다.", "I'm looking forward to hearing from you. — 연락 기다리고 있을게요."],
+    quiz: [
+      { q: "빈칸: I enjoy ___ in the park.", choices: ["walk", "to walk", "walking", "walked"], answer: 2, explain: "enjoy는 동명사만 목적어로 써요." },
+      { q: "'담배 피우던 것을 끊었다'는?", choices: ["He stopped to smoke.", "He stopped smoking.", "He stopped smoke.", "He stopped to smoking."], answer: 1, explain: "stop -ing = 하던 것을 멈추다. stop to = ~하려고 멈추다." },
+      { q: "빈칸: Thank you for ___ me.", choices: ["invite", "to invite", "inviting", "invited"], answer: 2, explain: "전치사(for) 뒤에는 동명사." }] },
+
+  { title: "영어 문법 12 · 분사 (-ing / p.p.) 와 감정 형용사", author: "영어 기본 문법", tags: ["영어", "문법", "준동사"],
+    memo: "분사는 동사가 형용사처럼 명사를 꾸미는 형태예요. 현재분사(-ing)는 '능동·진행', 과거분사(p.p.)는 '수동·완료'.",
+    summary: [
+      "현재분사(-ing): ~하는, ~하고 있는 → a sleeping baby(자고 있는 아기), boiling water(끓는 물)",
+      "과거분사(p.p.): ~된, ~당한 → a broken window(깨진 창문), fried chicken(튀긴 닭)",
+      "혼자 꾸밀 때는 명사 앞, 다른 말과 함께 길어지면 명사 뒤 → the man talking on the phone / a car made in Korea",
+      "감정 형용사: 감정을 '주는' 쪽은 -ing, 감정을 '느끼는' 사람은 -ed",
+      "boring(지루하게 하는) / bored(지루해진): The movie was boring. I was bored.",
+      "같은 짝: interesting/interested, exciting/excited, surprising/surprised, tiring/tired, confusing/confused"],
+    concepts: ["현재분사 = 능동·진행", "과거분사 = 수동·완료", "명사 앞/뒤 수식", "-ing vs -ed 감정"],
+    apply_note: "최근 본 영화·책을 'It was ~ing. I was ~ed.' 두 문장으로 평가해 보기.",
+    examples: ["Who is the girl standing by the door? — 문 옆에 서 있는 소녀는 누구야?", "I bought a used car. — 나는 중고차를 샀다.", "The lecture was really confusing. — 강의가 정말 헷갈렸다.", "I'm so excited about the trip! — 여행 때문에 정말 신나!", "This is a book written by a famous chef. — 이건 유명한 셰프가 쓴 책이다."],
+    quiz: [
+      { q: "빈칸: I was ___ because the class was long.", choices: ["boring", "bored", "bore", "to bore"], answer: 1, explain: "내가 지루함을 '느낀' 것 → bored." },
+      { q: "'깨진 컵'은?", choices: ["a breaking cup", "a broken cup", "a break cup", "a broke cup"], answer: 1, explain: "컵이 '깨진(당한)' 것 → 과거분사 broken." },
+      { q: "빈칸: The news was very ___.", choices: ["surprised", "surprising", "surprise", "to surprise"], answer: 1, explain: "소식이 놀라움을 '주는' 쪽 → surprising." }] },
+
+  { title: "영어 문법 13 · 관계대명사 who · which · that · whose · what", author: "영어 기본 문법", tags: ["영어", "문법", "관계사"],
+    memo: "관계대명사는 두 문장을 하나로 이어 주면서 앞의 명사(선행사)를 뒤에서 자세히 설명해 줘요.",
+    summary: [
+      "원리: I have a friend. + She lives in Paris. → I have a friend who lives in Paris.",
+      "사람이면 who, 사물·동물이면 which, 둘 다 that 가능",
+      "목적격(who(m)/which/that)은 생략할 수 있어요 → The book (that) I bought is interesting.",
+      "소유격 whose: 선행사의 ~ → I met a man whose dog won a prize.(개가 상을 받은 남자)",
+      "what = the thing(s) which(~하는 것), 선행사 없이 씀 → What I need is rest.",
+      "콤마(,) + who/which: 덧붙이는 설명(계속적 용법), 이때 that은 못 써요 → My mom, who is a teacher, loves books.",
+      "전치사 + which: the house in which I live = the house (that) I live in"],
+    concepts: ["선행사", "who / which / that", "목적격 생략", "whose", "what = ~하는 것", "계속적 용법"],
+    apply_note: "가족·친구를 'who ~' 로 소개하는 문장 3개 만들기.",
+    examples: ["The woman who called you is my aunt. — 너에게 전화한 여자는 우리 이모야.", "This is the laptop (that) I bought yesterday. — 이게 어제 산 노트북이야.", "I know a girl whose father is a pilot. — 아버지가 조종사인 여자아이를 알아.", "Tell me what you want. — 네가 원하는 걸 말해 줘.", "Seoul, which is the capital of Korea, is very busy. — 서울은, 한국의 수도인데, 아주 붐빈다."],
+    quiz: [
+      { q: "빈칸: The man ___ lives next door is a doctor.", choices: ["which", "who", "what", "whose"], answer: 1, explain: "선행사가 사람(the man) + 주격 → who(또는 that)." },
+      { q: "빈칸: ___ he said was true.", choices: ["That", "Which", "What", "Who"], answer: 2, explain: "선행사가 없고 '그가 말한 것' → what." },
+      { q: "빈칸: I have a friend ___ brother is a singer.", choices: ["who", "which", "whose", "that"], answer: 2, explain: "'친구의 형(오빠)' → 소유격 whose." }] },
+
+  { title: "영어 문법 14 · 관계부사 when · where · why · how", author: "영어 기본 문법", tags: ["영어", "문법", "관계사"],
+    memo: "관계부사는 시간·장소·이유·방법을 나타내는 명사를 뒤에서 꾸며 줘요. '전치사 + which'를 한 단어로 줄인 것이라고 생각하면 쉬워요.",
+    summary: [
+      "when (시간): I remember the day when we first met. (= on which)",
+      "where (장소): This is the café where I study every day. (= in which / at which)",
+      "why (이유): Tell me the reason why you were late. (= for which)",
+      "how (방법): This is how I learned English. ※ the way how ✗ → the way 또는 how 하나만!",
+      "선행사(the time, the place, the reason)나 관계부사 중 하나는 자주 생략돼요: That's why I left.",
+      "where 뒤에는 완전한 문장, which 뒤에는 빠진 자리가 있는 문장 → the city where I live / the city which I visited"],
+    concepts: ["when / where / why / how", "관계부사 = 전치사 + which", "the way = how", "완전한 문장"],
+    apply_note: "'This is the place where ~' 로 나에게 의미 있는 장소 2곳 설명하기.",
+    examples: ["Do you remember the year when we graduated? — 우리가 졸업한 해 기억나?", "That's the hospital where I was born. — 저기가 내가 태어난 병원이야.", "I don't know (the reason) why she left. — 그녀가 왜 떠났는지 모르겠어.", "This is how you make kimchi. — 이렇게 김치를 만드는 거야."],
+    quiz: [
+      { q: "빈칸: This is the house ___ I grew up.", choices: ["which", "where", "when", "what"], answer: 1, explain: "뒤 문장(I grew up)이 완전하고 장소 → where." },
+      { q: "틀린 문장은?", choices: ["This is how I did it.", "This is the way I did it.", "This is the way how I did it.", "That's why I came."], answer: 2, explain: "the way 와 how 는 함께 쓰지 않아요." },
+      { q: "빈칸: I visited the city ___ you recommended.", choices: ["where", "which", "when", "why"], answer: 1, explain: "recommended의 목적어가 빠져 있음 → 관계대명사 which." }] },
+
+  { title: "영어 문법 15 · 가정법 (현실과 반대로 상상하기)", author: "영어 기본 문법", tags: ["영어", "문법", "가정법"],
+    memo: "가정법은 사실이 아닌 일을 상상할 때 써요. 핵심은 '시제를 한 칸 과거로 미뤄서 현실과 거리를 두는 것'!",
+    summary: [
+      "가능성 있는 조건(1차 조건문): If + 현재, will → If it rains, I will stay home.",
+      "가정법 과거 = 지금 사실의 반대: If + 과거, would/could + 원형 → If I had money, I would buy it.(지금 돈이 없다)",
+      "가정법 과거에서 be동사는 주어와 상관없이 were가 기본 → If I were you, I would take the job.",
+      "가정법 과거완료 = 과거 사실의 반대: If + had p.p., would have p.p. → If I had studied, I would have passed.(공부 안 해서 떨어졌다)",
+      "I wish + 과거(지금 아쉬움): I wish I spoke French. / I wish + had p.p.(과거 아쉬움): I wish I had listened.",
+      "as if + 과거(마치 ~인 것처럼): He talks as if he knew everything."],
+    concepts: ["If + 현재, will", "If + 과거, would + 원형", "If I were you", "had p.p. → would have p.p.", "I wish", "as if"],
+    apply_note: "'If I were rich, I would ~' 와 'I wish I could ~' 로 나의 바람 쓰기.",
+    examples: ["If I were you, I wouldn't worry. — 내가 너라면 걱정 안 할 거야.", "If I lived near the sea, I would swim every day. — 바다 근처에 산다면 매일 수영할 텐데.", "If you had told me, I would have helped you. — 말해 줬더라면 도와줬을 텐데.", "I wish I had more free time. — 자유 시간이 더 있으면 좋을 텐데.", "She acts as if she were the boss. — 그녀는 마치 자기가 사장인 것처럼 행동한다."],
+    quiz: [
+      { q: "빈칸: If I ___ a bird, I would fly to you.", choices: ["am", "was being", "were", "will be"], answer: 2, explain: "지금 사실의 반대 → 가정법 과거, be동사는 were." },
+      { q: "'그때 일찍 일어났더라면 버스를 탔을 텐데'는?", choices: ["If I woke up early, I would catch the bus.", "If I had woken up early, I would have caught the bus.", "If I wake up early, I will catch the bus.", "If I have woken up early, I would catch the bus."], answer: 1, explain: "과거 사실의 반대 → If + had p.p., would have p.p." },
+      { q: "'I wish I could sing well.'의 뜻은?", choices: ["노래를 잘했었다", "노래를 잘하면 좋을 텐데(지금 못 함)", "노래를 잘할 것이다", "노래를 잘하고 싶지 않다"], answer: 1, explain: "I wish + 과거 = 지금 이루어지지 않은 바람." }] },
+
+  { title: "영어 문법 16 · 비교급과 최상급", author: "영어 기본 문법", tags: ["영어", "문법", "비교"],
+    memo: "둘을 비교할 땐 비교급(-er / more), 셋 이상에서 '가장'은 최상급(the -est / the most)을 써요.",
+    summary: [
+      "짧은 단어: -er / -est → tall, taller, the tallest / big, bigger, the biggest / easy, easier, the easiest",
+      "긴 단어(2음절 이상 대부분): more / the most → more expensive, the most expensive",
+      "불규칙: good/well - better - best, bad - worse - worst, many/much - more - most, little - less - least",
+      "비교급 + than: She is taller than me. / 비교급 강조는 much, even, a lot (✗ very)",
+      "원급 비교 as ~ as: I'm as busy as you. / not as ~ as = ~만큼 …하지 않다",
+      "최상급 + of/in: the oldest of the three / the best restaurant in town / one of the + 최상급 + 복수명사",
+      "the 비교급, the 비교급 = ~할수록 더 …하다: The more you practice, the better you get."],
+    concepts: ["-er / -est", "more / most", "better / best", "than", "as ~ as", "the 비교급, the 비교급"],
+    apply_note: "우리 가족이나 동네 장소 3곳을 비교급·최상급으로 비교해 보기.",
+    examples: ["This phone is much cheaper than that one. — 이 폰이 저것보다 훨씬 싸다.", "Today is the hottest day of the year. — 오늘이 올해 가장 더운 날이다.", "My English is getting better. — 내 영어가 점점 나아지고 있다.", "He isn't as tall as his brother. — 그는 형만큼 키가 크지 않다.", "It's one of the most beautiful places in Korea. — 한국에서 가장 아름다운 곳 중 하나다."],
+    quiz: [
+      { q: "good 의 비교급은?", choices: ["gooder", "more good", "better", "best"], answer: 2, explain: "good/well - better - best (불규칙)." },
+      { q: "빈칸: This is ___ movie I have ever seen.", choices: ["the most interesting", "more interesting", "most interesting than", "the interestingest"], answer: 0, explain: "긴 단어의 최상급 → the most interesting." },
+      { q: "빈칸: The ___ you sleep, the healthier you feel.", choices: ["much", "more", "most", "many"], answer: 1, explain: "the 비교급, the 비교급 = ~할수록 더 …하다." }] },
+
+  { title: "영어 문법 17 · 시간·장소 전치사 in · on · at", author: "영어 기본 문법", tags: ["영어", "문법", "전치사"],
+    memo: "in · on · at 은 범위의 크기로 구분해요. 넓은 범위 in → 면·날짜 on → 한 점 at!",
+    summary: [
+      "시간 at: 정확한 시각·한 시점 → at 7 o'clock, at noon, at night, at the weekend(영국식)",
+      "시간 on: 요일·날짜·특정한 날 → on Monday, on May 5th, on my birthday, on the weekend(미국식)",
+      "시간 in: 월·계절·연도·세기·하루의 때 → in July, in winter, in 2026, in the morning",
+      "장소 at: 한 지점·건물에서 하는 일 → at the bus stop, at home, at work, at the door",
+      "장소 on: 표면 위·길·층 → on the table, on the wall, on the 3rd floor, on the bus",
+      "장소 in: 공간 안·도시·나라 → in the box, in the room, in Seoul, in a car",
+      "주의: next, last, this, every 앞에는 전치사 없음 → next Monday(✗ on next Monday)"],
+    concepts: ["at = 한 점", "on = 날짜·표면", "in = 넓은 범위·안", "next/last 앞 전치사 X"],
+    apply_note: "내 일주일 일정을 at/on/in을 써서 4문장으로 적어 보기.",
+    examples: ["Let's meet at 3 p.m. on Friday. — 금요일 오후 3시에 만나자.", "I was born in 1995 in Busan. — 나는 1995년에 부산에서 태어났다.", "Your keys are on the kitchen table. — 열쇠는 부엌 식탁 위에 있어.", "She's at work now. — 그녀는 지금 회사에 있다.", "We go skiing every winter. — 우리는 매년 겨울 스키를 타러 간다."],
+    quiz: [
+      { q: "빈칸: The concert starts ___ 8 p.m.", choices: ["in", "on", "at", "by"], answer: 2, explain: "정확한 시각 → at." },
+      { q: "빈칸: I'll see you ___ Saturday.", choices: ["in", "on", "at", "—(없음)"], answer: 1, explain: "요일 → on." },
+      { q: "맞는 표현은?", choices: ["on next week", "in next week", "next week", "at next week"], answer: 2, explain: "next, last, this, every 앞에는 전치사를 쓰지 않아요." }] }
+];
+const LANG_PACK_TITLES = LANG_PACK.map(r => r.title);
+// 순서대로 보이도록 created_at을 1분씩 앞당겨 둠
+function langPackRows(skipTitles) {
+  const base = Date.now(), skip = new Set(skipTitles || []);
+  return LANG_PACK.filter(r => !skip.has(r.title)).map((r, i) => normRecord({ area: "lang", status: "진행 중", rating: 0, ...r, created_at: new Date(base - (i + 1) * 60000).toISOString() }));
+}
+
+function sampleRecords() {
+  return [
+    { area: "book", title: "아주 작은 습관의 힘", author: "제임스 클리어", status: "완료", rating: 5, tags: ["습관", "자기계발"],
+      memo: "목표보다 시스템. 1%씩 나아지면 1년 뒤 37배. 습관은 '정체성'에서 시작한다는 말이 가장 와닿았다.",
+      summary: ["목표가 아니라 매일 반복하는 시스템이 결과를 만든다.", "좋은 습관은 분명하게·매력적으로·쉽게·만족스럽게 설계한다.", "'나는 ~하는 사람이다'라는 정체성이 습관을 오래 가게 한다."],
+      concepts: ["1% 법칙", "습관 쌓기", "정체성 기반 습관", "2분 규칙"], apply_note: "아침 커피를 내린 뒤 바로 단어 5개 복습하기.",
+      quiz: [{ q: "새 습관을 '2분 안에 끝낼 수 있을 만큼' 작게 만들라는 원칙은?", choices: ["1% 법칙", "2분 규칙", "습관 쌓기", "환경 설계"], answer: 1, explain: "시작의 문턱을 낮추는 것이 핵심이에요." },
+             { q: "이 책이 습관 변화의 가장 깊은 층위로 꼽은 것은?", choices: ["결과", "과정", "정체성", "보상"], answer: 2, explain: "'어떤 사람이 되고 싶은가'가 가장 깊은 층위예요." }] },
+    { area: "content", title: "AI 에이전트는 어떻게 일하는가", author: "유튜브 강연 · 42분", status: "완료", rating: 4, tags: ["AI", "자동화"],
+      memo: "에이전트 = 모델 + 도구 + 반복 루프. 작업을 쪼개고 결과를 스스로 확인하는 게 중요.",
+      summary: ["에이전트는 모델이 도구를 쓰며 목표를 향해 반복 실행하는 구조다.", "큰 일을 작은 단계로 쪼개고 각 단계의 결과를 검증한다.", "사람은 목표 설정과 최종 확인에 집중하게 된다."],
+      concepts: ["도구 사용", "작업 분해", "자기 검증"], apply_note: "학습 기록 요약을 Claude Code 작업으로 정리해 두기.",
+      quiz: [{ q: "강연에서 말한 에이전트의 세 요소가 아닌 것은?", choices: ["모델", "도구", "반복 루프", "데이터센터"], answer: 3, explain: "모델 + 도구 + 반복 루프가 기본 구조예요." }] },
+    { area: "lang", title: "영어 구동사 20개", author: "단어장 · 영어", status: "진행 중", rating: 0, tags: ["영어", "회화"],
+      memo: "회의에서 자주 쓰는 구동사 위주로. figure out, follow up, put off…",
+      summary: ["figure out — 알아내다, 이해하다", "follow up — 후속 조치하다", "put off — 미루다"],
+      concepts: ["figure out", "follow up", "put off", "come up with"], apply_note: "오늘 업무 메일 하나에 follow up을 써 보기.",
+      examples: ["Let me figure out why the page is broken.", "I'll follow up with you tomorrow.", "Don't put off your review until Friday."],
+      quiz: [{ q: "'미루다'에 해당하는 구동사는?", choices: ["put off", "put on", "take off", "carry on"], answer: 0, explain: "put off = postpone." },
+             { q: "'좋은 아이디어를 생각해 내다'는?", choices: ["come across", "come up with", "come down", "come over"], answer: 1, explain: "come up with an idea." }] },
+    { area: "code", title: "자바스크립트 async / await", author: "개념 노트 · 실습", status: "완료", rating: 4, tags: ["JavaScript", "웹"],
+      memo: "fetch는 Promise를 돌려준다. await는 async 함수 안에서만. 에러는 try/catch로.",
+      summary: ["async 함수는 항상 Promise를 반환한다.", "await는 Promise가 끝날 때까지 그 함수 안에서만 기다린다.", "실패는 try/catch로 잡아 사용자에게 안내한다."],
+      concepts: ["Promise", "async", "await", "try/catch"], apply_note: "학습 사이트에서 기록을 불러오는 코드 읽어 보기.",
+      code: "async function loadNotes() {\n  try {\n    const res = await fetch('notes.json');\n    return await res.json();\n  } catch (e) {\n    console.error('불러오기 실패', e);\n  }\n}",
+      quiz: [{ q: "async 함수가 항상 반환하는 것은?", choices: ["undefined", "Promise", "배열", "문자열"], answer: 1, explain: "return 값이 무엇이든 Promise로 감싸져 반환돼요." }] },
+    { area: "cert", title: "정보처리기사 · 데이터베이스", author: "필기 3과목", status: "진행 중", rating: 0, tags: ["정보처리기사", "DB"],
+      memo: "정규화 1NF~BCNF 헷갈림. 오답: 이행적 함수 종속 제거는 3NF.", exam_date: addDays(76),
+      summary: ["1NF: 모든 값이 원자값", "2NF: 부분 함수 종속 제거", "3NF: 이행적 함수 종속 제거"],
+      concepts: ["정규화", "함수 종속", "ACID"], apply_note: "매일 저녁 오답 노트 3문제 다시 풀기.",
+      quiz: [{ q: "이행적 함수 종속을 제거하는 정규형은?", choices: ["1NF", "2NF", "3NF", "BCNF"], answer: 2, explain: "A→B, B→C일 때 A→C를 없애는 단계가 3NF예요." },
+             { q: "트랜잭션 ACID의 'I'는?", choices: ["Integrity", "Isolation", "Index", "Identity"], answer: 1, explain: "Isolation(고립성)." }] },
+    { area: "hobby", title: "통기타 기본 코드 C·G·Am·F", author: "연습 계획 · 4주", status: "진행 중", rating: 0, tags: ["기타", "음악"],
+      memo: "F코드 바레가 아직 소리가 안 남. 하루 15분, 코드 전환 연습 위주.",
+      summary: ["1주: C·G 전환 1분에 30회", "2주: Am 추가, 스트로크 패턴 1개", "3~4주: F 코드와 간단한 곡 한 곡 완주"],
+      concepts: ["코드 전환", "스트로크", "바레 코드"], apply_note: "메트로놈 60bpm으로 C→G 전환 매일 5분.",
+      checklist: [{ t: "C·G 전환 30회/분", done: true }, { t: "Am 코드 깨끗한 소리", done: true }, { t: "F 코드 바레", done: false }, { t: "곡 한 곡 완주", done: false }],
+      quiz: [{ q: "검지로 여러 줄을 한꺼번에 누르는 코드 주법은?", choices: ["아르페지오", "바레", "해머링", "슬라이드"], answer: 1, explain: "F 코드가 대표적인 바레 코드예요." }] }
+  ];
+}
+function sampleGoals() {
+  return [
+    { area: "cert", title: "정보처리기사 필기 합격", due_on: addDays(76), steps: [
+      { w: "1–2주", t: "데이터베이스 정규화·SQL", done: true }, { w: "3–4주", t: "소프트웨어 설계·개발", done: false },
+      { w: "5–6주", t: "프로그래밍 언어 활용", done: false }, { w: "7–8주", t: "기출 5회분 + 오답 정리", done: false }] },
+    { area: "lang", title: "영어 회의에서 3분 말하기", due_on: addDays(60), steps: [
+      { w: "1주", t: "구동사 20개 익히기", done: true }, { w: "2주", t: "회의 표현 30개 + 예문", done: true },
+      { w: "3주", t: "AI 첨삭으로 자기소개 쓰기", done: false }, { w: "4주", t: "녹음해서 3분 말하기", done: false }] }
+  ];
+}
+function sampleLogs() {
+  const pattern = [30, 45, 0, 20, 60, 15, 40, 35, 0, 25, 50, 30, 10, 45, 0, 30, 55, 20, 40, 0, 35, 25, 60, 30, 15, 0, 45, 50, 20, 35];
+  const ids = AREAS.map(a => a.id);
+  return pattern.map((m, i) => ({ studied_on: addDays(-(pattern.length - i)), minutes: m, area: ids[i % ids.length] })).filter(l => l.minutes);
+}
+
+/* =================================================================
+   저장소: Supabase 또는 체험 모드(localStorage) — 같은 함수 이름
+   ================================================================= */
+const CFG = window.APP_CONFIG || {};
+const USE_SB = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+let sb = null, user = null;
+
+const LocalStore = {
+  KEY: "ailearn-site-v1",
+  read() { try { return JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { return null; } },
+  write(db) { localStorage.setItem(this.KEY, JSON.stringify(db)); },
+  db() {
+    let db = this.read();
+    if (!db) {
+      const now = Date.now();
+      db = { profile: { display_name: "", xp: 120 },
+        records: [...langPackRows().map(r => ({ ...r, id: uid() })), ...sampleRecords().map((r, i) => normRecord({ ...r, id: uid(), created_at: new Date(now - (i + 1) * 86400000).toISOString() }))],
+        goals: sampleGoals().map(g => ({ ...g, id: uid(), created_at: new Date().toISOString() })),
+        logs: sampleLogs().map(l => ({ ...l, id: uid() })), reviews: [] };
+      this.write(db);
+    }
+    return db;
+  },
+  async loadAll() { const d = this.db(); return { profile: d.profile, records: d.records, goals: d.goals, logs: d.logs, reviews: d.reviews }; },
+  async addRecord(r) { const d = this.db(), row = normRecord({ ...r, id: uid(), created_at: new Date().toISOString() }); d.records.unshift(row); this.write(d); return row; },
+  async updateRecord(id, patch) { const d = this.db(), i = d.records.findIndex(r => r.id === id); d.records[i] = { ...d.records[i], ...patch }; this.write(d); return d.records[i]; },
+  async deleteRecord(id) { const d = this.db(); d.records = d.records.filter(r => r.id !== id); d.reviews = d.reviews.filter(v => v.record_id !== id); this.write(d); },
+  async saveReview(v) { const d = this.db(); d.reviews = d.reviews.filter(x => !(x.record_id === v.record_id && x.card_index === v.card_index)); d.reviews.push(v); this.write(d); return v; },
+  async addGoal(g) { const d = this.db(), row = { ...g, id: uid(), created_at: new Date().toISOString() }; d.goals.push(row); this.write(d); return row; },
+  async updateGoal(id, patch) { const d = this.db(), i = d.goals.findIndex(g => g.id === id); d.goals[i] = { ...d.goals[i], ...patch }; this.write(d); return d.goals[i]; },
+  async deleteGoal(id) { const d = this.db(); d.goals = d.goals.filter(g => g.id !== id); this.write(d); },
+  async addLog(l) { const d = this.db(), row = { ...l, id: uid() }; d.logs.push(row); this.write(d); return row; },
+  async setXp(xp) { const d = this.db(); d.profile.xp = xp; this.write(d); },
+  async insertSamples() { localStorage.removeItem(this.KEY); this.db(); },
+  async addRecords(rows) { const d = this.db(); rows.forEach(r => d.records.push({ ...r, id: uid() })); d.records.sort((a, b) => b.created_at.localeCompare(a.created_at)); this.write(d); }
+};
+
+const SbStore = {
+  ok(res) { if (res.error) throw res.error; return res.data; },
+  async loadAll() {
+    const since = addDays(-120);
+    const [p, r, g, l, v] = await Promise.all([
+      sb.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
+      sb.from("records").select("*").order("created_at", { ascending: false }),
+      sb.from("goals").select("*").order("created_at"),
+      sb.from("study_logs").select("*").gte("studied_on", since).order("studied_on"),
+      sb.from("review_states").select("*")
+    ]);
+    let profile = this.ok(p);
+    if (!profile) profile = this.ok(await sb.from("profiles").upsert({ user_id: user.id, display_name: (user.email || "").split("@")[0] }).select().single());
+    return { profile, records: this.ok(r).map(normRecord), goals: this.ok(g), logs: this.ok(l), reviews: this.ok(v) };
+  },
+  async addRecord(r) { return normRecord(this.ok(await sb.from("records").insert({ ...dbRecord(r), user_id: user.id }).select().single())); },
+  async updateRecord(id, patch) { return normRecord(this.ok(await sb.from("records").update(dbRecord(patch)).eq("id", id).select().single())); },
+  async deleteRecord(id) { this.ok(await sb.from("records").delete().eq("id", id)); },
+  async saveReview(v) { return this.ok(await sb.from("review_states").upsert({ ...v, user_id: user.id }, { onConflict: "user_id,record_id,card_index" }).select().single()); },
+  async addGoal(g) { return this.ok(await sb.from("goals").insert({ ...g, user_id: user.id }).select().single()); },
+  async updateGoal(id, patch) { return this.ok(await sb.from("goals").update(patch).eq("id", id).select().single()); },
+  async deleteGoal(id) { this.ok(await sb.from("goals").delete().eq("id", id)); },
+  async addLog(l) { return this.ok(await sb.from("study_logs").insert({ ...l, user_id: user.id }).select().single()); },
+  async setXp(xp) { this.ok(await sb.from("profiles").update({ xp }).eq("user_id", user.id)); },
+  async addRecords(rows) { if (rows.length) this.ok(await sb.from("records").insert(rows.map(r => ({ ...dbRecord(r), created_at: r.created_at, user_id: user.id })))); },
+  async insertSamples() {
+    this.ok(await sb.from("records").insert(sampleRecords().map(r => ({ ...dbRecord(normRecord(r)), user_id: user.id }))));
+    this.ok(await sb.from("records").insert(langPackRows().map(r => ({ ...dbRecord(r), created_at: r.created_at, user_id: user.id }))));
+    this.ok(await sb.from("goals").insert(sampleGoals().map(g => ({ ...g, user_id: user.id }))));
+    this.ok(await sb.from("study_logs").insert(sampleLogs().map(l => ({ ...l, user_id: user.id }))));
+  }
+};
+const Store = USE_SB ? SbStore : LocalStore;
+
+// 기록 모양 맞추기
+function normRecord(r) {
+  return { id: r.id, area: r.area || "book", title: r.title || "", author: r.author || "", status: r.status || "진행 중", rating: r.rating || 0,
+    tags: r.tags || [], memo: r.memo || "", summary: r.summary || [], concepts: r.concepts || [], apply_note: r.apply_note || "",
+    examples: r.examples || [], code: r.code || "", checklist: r.checklist || [], exam_date: r.exam_date || null,
+    quiz: Array.isArray(r.quiz) ? r.quiz : [], created_at: r.created_at || new Date().toISOString() };
+}
+function dbRecord(r) {
+  const keys = ["area", "title", "author", "status", "rating", "tags", "memo", "summary", "concepts", "apply_note", "examples", "code", "checklist", "exam_date", "quiz"];
+  const out = {}; keys.forEach(k => { if (k in r) out[k] = r[k] === "" && k === "exam_date" ? null : r[k]; }); return out;
+}
+
+/* =================================================================
+   상태 + 계산
+   ================================================================= */
+const S = { profile: { xp: 0 }, records: [], goals: [], logs: [], reviews: [], session: null, slide: 0, lastNote: null, ready: false };
+
+const level = () => Math.floor((S.profile.xp || 0) / 100) + 1;
+const recordById = id => S.records.find(r => r.id === id);
+function reviewOf(recordId, i) { return S.reviews.find(v => v.record_id === recordId && v.card_index === i); }
+function allCards(areaId) {
+  const out = [];
+  S.records.forEach(r => { if (areaId && r.area !== areaId) return; (r.quiz || []).forEach((q, i) => out.push({ ...q, record: r, index: i })); });
+  return out;
+}
+function dueCards(areaId) { const t = today(); return allCards(areaId).filter(c => { const v = reviewOf(c.record.id, c.index); return !v || v.due_on <= t; }); }
+// 오늘 할 복습: 이미 공부한 카드 중 때가 된 것 먼저, 그다음 새 카드 — 하루 DAILY장까지
+const DAILY = 15;
+function todayCards() { const due = dueCards(), seen = due.filter(c => reviewOf(c.record.id, c.index)), fresh = due.filter(c => !reviewOf(c.record.id, c.index)); return [...seen, ...fresh].slice(0, DAILY); }
+function minutesByDay() { const m = {}; S.logs.forEach(l => { m[l.studied_on] = (m[l.studied_on] || 0) + l.minutes; }); return m; }
+function streak() {
+  const m = minutesByDay(); let n = 0, d = today();
+  if (!m[d]) d = addDays(-1);                       // 오늘 아직 안 했으면 어제부터 셈
+  while (m[d]) { n++; d = addDays(-1, d); }
+  return n;
+}
+const goalPct = g => g.steps.length ? Math.round(g.steps.filter(s => s.done).length / g.steps.length * 100) : 0;
+async function gainXp(n) { S.profile.xp = (S.profile.xp || 0) + n; try { await Store.setXp(S.profile.xp); } catch (e) { console.error(e); } }
+
+async function run(fn, okMsg) {
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
+  catch (e) { console.error(e); toast("저장하지 못했어요: " + (e.message || e)); throw e; }
+}
+
+/* =================================================================
+   화면 조각
+   ================================================================= */
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  shelf: '<svg viewBox="0 0 24 24"><path d="M4 4h3v16H4zM9 4h3v16H9z"/><path d="M14.5 5.2l2.9-.8 3.6 15.4-2.9.8z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',
+  chart: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+const icon = (aid, extra = "") => { const a = area(aid); return `<span class="ic" style="--c:${a.color}${extra}">${esc(a.icon)}</span>`; };
+const head = (title, back) => `<div class="head">${back ? `<a class="back" href="${back}" aria-label="뒤로">‹</a>` : ""}<h1>${title}</h1>
+  <div class="badge"><span title="연속 학습">🔥 ${streak()}</span><span>Lv.${level()} · ${S.profile.xp || 0}XP</span></div></div>`;
+const demoNote = () => USE_SB ? "" : `<div class="demo">체험 모드 · 이 브라우저에만 저장돼요. <a href="#/me">Supabase 연결 방법</a></div>`;
+
+// 아직 서재에 없는 외국어 학습 자료가 있으면 "넣기" 안내
+function langPackBox(areaFilter, always) {
+  if (!always && areaFilter && areaFilter !== "lang") return "";
+  const have = new Set(S.records.map(r => r.title)), missing = LANG_PACK_TITLES.filter(t => !have.has(t));
+  if (!missing.length) return "";
+  const es = missing.filter(t => t.startsWith("스페인어")).length, en = missing.length - es;
+  return `<div class="box" style="border-left:6px solid ${area("lang").color};border-radius:4px 14px 14px 4px">
+    <p><b>외국어 학습 자료</b> · 스페인어 기초 ${es}개, 영어 기본 문법 ${en}개<br><span style="color:var(--muted);font-size:13px">설명 · 예문 · 확인 문제가 들어 있어 바로 복습할 수 있어요.</span></p>
+    <button class="cta full" data-act="langpack">서재에 넣기</button></div>`;
+}
+
+function goalCard(g) {
+  const a = area(g.area), p = goalPct(g);
+  return `<div class="goal" style="--c:${a.color}"><div class="goal-top">
+    <div class="ring" style="--p:${p}"><b>${p}%</b></div>
+    <div style="flex:1;min-width:0"><b class="serif" style="font-size:16px">${esc(g.title)}</b>
+      <div style="font-size:13px;color:var(--muted)">${a.name}${g.due_on ? ` · D-${daysUntil(g.due_on)}` : ""}</div></div></div>
+    <ul class="steps">${g.steps.map((s, i) => `<li class="${s.done ? "done" : ""}" data-goal="${g.id}" data-step="${i}"><b>${esc(s.w)}</b><span>${esc(s.t)}</span></li>`).join("")}</ul></div>`;
+}
+
+/* =================================================================
+   페이지
+   ================================================================= */
+const pages = {
+  home() {
+    const due = todayCards().length, h = new Date().getHours();
+    const hi = h < 12 ? "좋은 아침이에요" : h < 18 ? "좋은 오후예요" : "오늘도 수고했어요";
+    const name = S.profile.display_name ? esc(S.profile.display_name) + "님, " : "";
+    const todayMin = minutesByDay()[today()] || 0;
+    const picks = S.records.filter(r => r.summary.length).slice(0, 8);
+    return head(name + hi) + demoNote() + `<div class="sec">
+      <div class="hero" style="background-image:url('${PHOTOS.home}')"><span class="spine"></span>
+        <div class="t">오늘의 미션 · 오늘 ${todayMin}분 공부했어요</div>
+        <div class="big">${due ? `복습 카드 ${due}장<br>약 ${Math.max(1, Math.ceil(due * 0.7))}분이면 끝나요` : "오늘 복습은 끝!<br>새로운 걸 배워 볼까요?"}</div>
+        <div>${due ? `<a class="cta" href="#/review">시작하기 →</a>` : `<a class="cta" href="#/new">새 기록 쓰기 →</a>`}
+          <button class="cta" style="background:transparent;color:#fbf4e6;border:1px solid rgba(251,244,230,.6);margin-left:6px" data-act="log">+ 공부 시간</button></div>
+      </div>
+      <h2>내 배움 분야</h2>
+      <div class="areas">${AREAS.map(a => `<a class="area" style="--c:${a.color}" href="#/library?area=${a.id}">${icon(a.id)}<b>${a.name}</b>
+        <small>${S.records.filter(r => r.area === a.id).length}개 · 복습 ${dueCards(a.id).length}</small></a>`).join("")}</div>
+      ${picks.length ? `<h2>AI가 정리한 오늘의 한 줄</h2>
+      <div class="hscroll">${picks.map(r => { const a = area(r.area); return `<a class="mini" style="--c:${a.color}" href="#/note/${r.id}"><div class="k">${a.name}</div><h3>${esc(r.title)}</h3><p>${esc(r.summary[0])}</p></a>`; }).join("")}</div>` : ""}
+      ${S.records.length ? "" : `<div class="box" style="margin-top:16px"><p>아직 서재가 비어 있어요. 첫 기록을 꽂아 보세요.</p>
+        <div class="row2"><a class="cta full" href="#/new">첫 기록 쓰기</a><button class="cta line" data-act="samples">샘플 넣어 보기</button></div></div>`}
+      <h2>목표 <a href="#/goals">전체 보기 →</a></h2>
+      ${S.goals.slice(0, 2).map(goalCard).join("") || `<div class="box">목표를 정하면 주차별 계획을 체크할 수 있어요. <a href="#/goals" style="text-decoration:underline">목표 만들기</a></div>`}
+    </div>`;
+  },
+
+  library(q) {
+    const a = q.get("area") || "", text = (q.get("q") || "").toLowerCase();
+    const list = S.records.filter(r => (!a || r.area === a) && (!text || (r.title + r.author + r.tags.join(" ") + r.memo).toLowerCase().includes(text)));
+    return head("서재") + `<div class="sec">
+      <input class="search" id="search" type="search" placeholder="제목, 태그, 메모로 찾기" value="${esc(q.get("q") || "")}">
+      <div class="seg">${[{ id: "", name: "전체" }, ...AREAS].map(x => `<button class="${x.id === a ? "on" : ""}" data-area="${x.id}">${x.name}</button>`).join("")}</div>
+      ${a === "lang" ? `<div class="seg" style="--c:${area("lang").color}">${[["", "외국어 전체"], ["스페인어", "스페인어 기초"], ["문법", "영어 기본 문법"]].map(([k, label]) => `<a class="${(q.get("q") || "") === k ? "on" : ""}" href="#/library?area=lang${k ? "&q=" + encodeURIComponent(k) : ""}">${label}</a>`).join("")}</div>` : ""}
+      ${langPackBox(a)}<div class="list" style="margin-top:10px">${list.map(r => `<a href="#/note/${r.id}">${icon(r.area)}<div class="tt"><b>${esc(r.title)}</b>
+        <small>${esc(r.author || area(r.area).name)} · ${esc(r.status)}${r.quiz.length ? ` · 문제 ${r.quiz.length}` : ""}</small></div><span style="color:var(--muted)">›</span></a>`).join("")
+        || `<div class="empty">${S.records.length ? "찾는 기록이 없어요." : "아직 기록이 없어요."}</div>`}</div>
+    </div><button class="fab" onclick="location.hash='#/new${a ? "?area=" + a : ""}'" aria-label="새 기록">＋</button>`;
+  },
+
+  note(q, id) {
+    const r = recordById(id); if (!r) return head("기록 없음", "#/library") + `<div class="empty">기록을 찾을 수 없어요.</div>`;
+    const a = area(r.area);
+    const ai = '<span class="ai">AI</span>';
+    const slides = [];
+    if (r.memo) slides.push(["나의 기록", esc(r.memo)]);
+    r.summary.forEach((s, i) => slides.push([`요약 ${i + 1}/${r.summary.length}${ai}`, esc(s)]));
+    if (r.concepts.length) slides.push(["핵심 개념" + ai, r.concepts.map(c => `<span class="chip">${esc(c)}</span>`).join("")]);
+    for (let k = 0; k < r.examples.length; k += 3) slides.push([r.examples.length > 3 ? `예문 ${k / 3 + 1}/${Math.ceil(r.examples.length / 3)}` : "예문", r.examples.slice(k, k + 3).map(x => { const [en, ko] = x.split(" — "); return `${esc(en)}${ko ? `<br><span style="font-size:15px;font-weight:400;color:var(--muted)">${esc(ko)}</span>` : ""}`; }).join("<br><br>")]);
+    if (r.code) slides.push(["실습 코드", `<pre>${esc(r.code)}</pre>`]);
+    if (r.checklist.length) slides.push(["연습 체크 · 눌러서 표시", r.checklist.map((c, i) => `<div data-check="${i}" style="cursor:pointer;padding:2px 0">${c.done ? "☑" : "☐"} ${esc(c.t)}</div>`).join("")]);
+    if (r.apply_note) slides.push(["오늘 해 볼 것" + ai, esc(r.apply_note)]);
+    if (!r.summary.length) slides.push(["AI 정리 대기 중", `<span style="font-size:16px;font-weight:400">아직 요약과 문제가 없어요.<br><br>Claude Code에게 “<b>${esc(r.title)}</b> 기록을 요약하고 문제 3개 만들어 줘”라고 하거나, 아래 <b>고치기</b>에서 직접 넣을 수 있어요.</span>`]);
+    if (S.slide >= slides.length) S.slide = slides.length - 1;
+    const [lab, body] = slides[S.slide], last = S.slide === slides.length - 1;
+    return head(esc(a.name), "#/library?area=" + a.id) + `<div class="sec">
+      <div class="meta"><b class="serif" style="color:var(--ink);font-size:16px">${esc(r.title)}</b><br>${esc(r.author)}${r.author ? " · " : ""}${esc(r.status)}${r.rating ? " · " + "★".repeat(r.rating) : ""}${r.exam_date ? ` · 시험 D-${daysUntil(r.exam_date)}` : ""}</div>
+      <div class="story" style="--c:${a.color}"><div class="dots">${slides.map((_, i) => `<i class="${i <= S.slide ? "on" : ""}"></i>`).join("")}</div>
+        <div class="lab">${lab}</div><div class="body">${body}</div>
+        <div class="nav"><button data-act="prev">이전</button>
+          ${last ? (r.quiz.length ? `<button class="go" data-act="quiz" data-id="${r.id}">문제 풀기 ${r.quiz.length}개 →</button>` : `<button class="go" data-act="log" data-area="${r.area}" data-id="${r.id}">공부 시간 기록</button>`)
+                 : `<button class="go" data-act="next">다음</button>`}</div></div>
+      ${r.tags.length ? `<div class="tags">#${r.tags.map(esc).join(" #")}</div>` : `<div style="height:12px"></div>`}
+      <div class="tools"><a href="#/edit/${r.id}">고치기</a><button data-act="log" data-area="${r.area}" data-id="${r.id}">공부 시간 기록</button><button data-act="del" data-id="${r.id}">지우기</button></div>
+    </div>`;
+  },
+
+  review() {
+    if (!S.session) S.session = { cards: todayCards(), i: 0, right: 0, answered: null };
+    const s = S.session;
+    if (!s.cards.length || s.i >= s.cards.length) {
+      const n = s.cards.length, right = s.right; S.session = null;
+      return head("복습") + `<div class="sec">
+        <div class="photo-card sepia" style="background-image:url('${PHOTOS.done}')"><div>
+          <div style="font-size:13px;opacity:.9">${n ? "오늘의 복습 완료" : "오늘은 쉬어 가도 좋아요"}</div>
+          <div class="serif" style="font-size:26px;font-weight:700;line-height:1.3">${n ? `${n}문제 중 ${right}개 정답!` : "복습할 카드가 없어요"}</div></div></div>
+        <p style="color:var(--muted);text-align:center">맞힌 카드는 ${INTERVALS.join("일 → ")}일 뒤에, 틀린 카드는 내일 다시 만나요.</p>
+        <div class="row2"><a class="cta full" href="#/">홈으로</a><button class="cta line" data-act="log">공부 시간 기록</button></div></div>`;
+    }
+    const c = s.cards[s.i], ans = s.answered, a = area(c.record.area);
+    return head(`복습 ${s.i + 1}/${s.cards.length}`, "#/") + `<div class="sec quiz">
+      <div class="xpbar"><i style="width:${(s.i + (ans !== null ? 1 : 0)) / s.cards.length * 100}%"></i></div>
+      <div style="margin-top:16px;font-size:13px;color:${a.color};font-weight:800">${a.name} · ${esc(c.record.title)}</div>
+      <div class="q">${esc(c.q)}</div>
+      ${c.choices.map((ch, i) => `<button class="opt ${ans !== null && i === c.answer ? "right" : ""} ${ans === i && i !== c.answer ? "wrong" : ""}" data-ans="${i}">${esc(ch)}</button>`).join("")}
+      ${ans !== null ? `<div class="feedback ${ans === c.answer ? "ok" : "no"}"><b>${ans === c.answer ? `정답! +${XP.correct}XP` : "괜찮아요, 내일 다시 나와요"}</b>${c.explain ? "<br>" + esc(c.explain) : ""}</div>
+        <button class="cta full" style="margin-top:12px" data-act="nextcard">계속하기</button>` : ""}
+    </div>`;
+  },
+
+  goals() {
+    return head("목표") + `<div class="sec">
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 12px">단계를 누르면 완료로 표시돼요. 완료할 때마다 +${XP.goalStep}XP</p>
+      ${S.goals.map(g => goalCard(g) + `<div style="text-align:right;margin:-6px 0 14px"><button class="tools" style="border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer" data-act="delgoal" data-id="${g.id}">목표 지우기</button></div>`).join("") || `<div class="empty">아직 목표가 없어요.</div>`}
+      <h2>새 목표</h2>
+      <form class="form box" id="goalForm">
+        <label>목표</label><input name="title" required maxlength="200" placeholder="예: 8주 안에 정보처리기사 실기 합격">
+        <div class="row2"><div><label>분야</label><select name="area">${AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join("")}</select></div>
+          <div><label>마감일</label><input type="date" name="due_on"></div></div>
+        <label>주차별 계획 <small>한 줄에 하나 · "1주: 할 일" 형식</small></label>
+        <textarea name="steps" placeholder="1주: 기출 1회 풀기&#10;2주: 오답 정리&#10;3주: 약한 과목 집중"></textarea>
+        <div class="hint">계획이 막막하면 Claude Code에게 “이 목표를 주차별 계획으로 짜 줘”라고 해서 붙여넣어도 돼요.</div>
+        <button class="cta full" style="margin-top:14px">목표 저장</button>
+      </form></div>`;
+  },
+
+  me() {
+    const byDay = minutesByDay(), tot = S.logs.reduce((s, l) => s + l.minutes, 0);
+    const m = {}; AREAS.forEach(a => m[a.id] = 0); S.logs.forEach(l => { m[l.area] = (m[l.area] || 0) + l.minutes; });
+    const max = Math.max(1, ...Object.values(m));
+    const days = []; for (let i = 34; i >= 0; i--) days.push(addDays(-i));
+    return head("나의 성장") + `<div class="sec">
+      <div class="stat-grid">
+        <div class="stat"><small>레벨</small><div class="v">Lv.${level()}</div><div class="xpbar"><i style="width:${(S.profile.xp || 0) % 100}%"></i></div><small>다음 레벨까지 ${100 - (S.profile.xp || 0) % 100}XP</small></div>
+        <div class="stat"><small>연속 학습</small><div class="v">🔥 ${streak()}일</div></div>
+        <div class="stat"><small>누적 학습</small><div class="v">${Math.floor(tot / 60)}시간 ${tot % 60}분</div></div>
+        <div class="stat"><small>완료한 배움</small><div class="v">${S.records.filter(r => r.status === "완료").length}개</div></div></div>
+      <h2>학습 달력 <span style="font-size:12px;color:var(--muted);font-family:sans-serif;font-weight:400">최근 5주</span></h2>
+      <div class="cal">${days.map(d => { const v = byDay[d] || 0; return `<div class="${v ? "on" : ""} ${d === today() ? "today" : ""}" title="${d} · ${v}분" style="${v ? `background:rgba(122,75,42,${Math.min(1, .25 + v / 80)})` : ""}">${+d.slice(8)}</div>`; }).join("")}</div>
+      <button class="cta full" style="margin-top:12px" data-act="log">+ 오늘 공부 시간 기록</button>
+      <h2>분야별 시간</h2>
+      <div class="box bars">${AREAS.map(a => `<div><span>${a.name}</span><div class="xpbar" style="flex:1"><i style="width:${m[a.id] / max * 100}%;background:${a.color}"></i></div><span>${m[a.id]}분</span></div>`).join("")}</div>
+      <h2>설정</h2>
+      ${USE_SB ? `<div class="box"><p>로그인: <b>${esc(user && user.email)}</b></p>
+          <form id="nameForm" class="form" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label style="margin-top:0">부를 이름</label><input name="display_name" maxlength="30" value="${esc(S.profile.display_name || "")}"></div><button class="cta" style="background:var(--pri);color:#fbf4e6">저장</button></form>
+          <form id="pwForm" class="form" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:4px">
+            <label>비밀번호 정하기 · 바꾸기 <small>6자 이상</small></label>
+            <input type="password" name="pw" required minlength="6" autocomplete="new-password" placeholder="새 비밀번호">
+            <input type="password" name="pw2" required minlength="6" autocomplete="new-password" placeholder="한 번 더" style="margin-top:8px">
+            <button class="cta full" style="margin-top:10px">비밀번호 저장</button>
+          </form></div>
+          ${langPackBox("lang", true)}<div class="box"><div class="row2">${S.records.length ? "" : `<button class="cta line" data-act="samples">샘플 넣기</button>`}<button class="cta line" data-act="logout">로그아웃</button></div></div>`
+        : `<div class="box"><p><b>지금은 체험 모드예요.</b> 기록이 이 브라우저에만 저장돼요.</p>
+          <p>Supabase에 저장하려면 index.html 맨 위 <code>APP_CONFIG</code>에 Project URL과 anon key를 넣고, supabase.sql을 실행하세요. 그러면 이메일로 로그인해 휴대폰·PC 어디서나 같은 서재를 볼 수 있어요.</p>
+          <button class="cta line" data-act="resetdemo">체험 데이터 처음으로 되돌리기</button></div>`}
+    </div>`;
+  },
+
+  form(q, id) {
+    const r = id ? recordById(id) : normRecord({ area: q.get("area") || "book" });
+    if (id && !r) return head("기록 없음", "#/library");
+    const quiz = r.quiz.length ? r.quiz : [];
+    return head(id ? "기록 고치기" : "새 배움 기록", id ? "#/note/" + id : "#/library") + `<div class="sec">
+      <form class="form" id="recForm" data-id="${id || ""}">
+        <div class="row2"><div><label>분야</label><select name="area" id="areaSel">${AREAS.map(a => `<option value="${a.id}" ${a.id === r.area ? "selected" : ""}>${a.name}</option>`).join("")}</select></div>
+          <div><label>상태</label><select name="status">${STATUSES.map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></div></div>
+        <label>제목 *</label><input name="title" required maxlength="200" value="${esc(r.title)}" placeholder="책 제목, 강의 이름, 공부한 주제">
+        <label>저자 · 출처 <small>선택</small></label><input name="author" maxlength="120" value="${esc(r.author)}" placeholder="저자, 유튜브 채널, 교재 등">
+        <label>별점</label><div class="stars" id="stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" class="${n <= r.rating ? "on" : ""}">★</button>`).join("")}</div>
+        <input type="hidden" name="rating" value="${r.rating}">
+        <label>나의 기록 <small>밑줄 · 생각 · 배운 점</small></label><textarea name="memo" placeholder="가장 기억에 남는 문장이나 생각을 적어 보세요">${esc(r.memo)}</textarea>
+        <label>태그 <small>쉼표로 구분</small></label><input name="tags" value="${esc(r.tags.join(", "))}" placeholder="습관, 자기계발">
+        <div data-only="lang"><label>예문 <small>한 줄에 하나</small></label><textarea name="examples">${esc(r.examples.join("\n"))}</textarea></div>
+        <div data-only="code"><label>실습 코드</label><textarea name="code" style="font-family:Consolas,monospace;font-size:14px">${esc(r.code)}</textarea></div>
+        <div data-only="hobby"><label>연습 체크리스트 <small>한 줄에 하나 · 끝낸 건 앞에 ✓</small></label><textarea name="checklist">${esc(r.checklist.map(c => (c.done ? "✓ " : "") + c.t).join("\n"))}</textarea></div>
+        <div data-only="cert"><label>시험일</label><input type="date" name="exam_date" value="${esc(r.exam_date || "")}"></div>
+        <fieldset><legend>AI 정리 <small style="font-weight:400;color:var(--muted)">비워 두고 나중에 채워도 돼요</small></legend>
+          <label>3줄 요약 <small>한 줄에 하나</small></label><textarea name="summary">${esc(r.summary.join("\n"))}</textarea>
+          <label>핵심 개념 <small>쉼표로 구분</small></label><input name="concepts" value="${esc(r.concepts.join(", "))}">
+          <label>오늘 해 볼 것</label><input name="apply_note" value="${esc(r.apply_note)}">
+        </fieldset>
+        <div id="quizWrap">${quiz.map((z, i) => quizField(z, i)).join("")}</div>
+        <button type="button" class="cta line" style="width:100%;margin-top:12px" data-act="addq">+ 확인 문제 추가</button>
+        <button class="cta full" style="margin-top:16px">${id ? "고친 내용 저장" : "서재에 꽂기 +" + XP.record + "XP"}</button>
+      </form></div>`;
+  },
+
+  login() {
+    const signup = S.authMode === "signup";
+    return `<div class="login" style="background-image:url('${PHOTOS.login}')">
+      <div style="font-size:13px;letter-spacing:.12em;opacity:.85">MY LEARNING SHELF</div>
+      <h1>읽고, 배우고,<br>내 것으로.</h1>
+      <p>${signup ? "처음 오셨네요. 이메일과 비밀번호를 정하면 바로 서재가 열려요." : "이메일과 비밀번호로 나만의 배움 서재에 들어가세요."}</p>
+      <form id="loginForm" data-mode="${signup ? "signup" : "login"}">
+        <input type="email" name="email" required placeholder="이메일 주소" autocomplete="email" value="${esc(S.loginEmail || "")}">
+        <input type="password" name="password" required minlength="6" placeholder="${signup ? "비밀번호 (6자 이상)" : "비밀번호"}" autocomplete="${signup ? "new-password" : "current-password"}">
+        <button class="cta full" style="background:#fbf4e6;color:var(--pri)">${signup ? "가입하고 시작하기" : "로그인"}</button>
+      </form>
+      <div class="login-links">
+        <button type="button" data-act="authmode">${signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 가입하기"}</button>
+        <button type="button" data-act="magic">비밀번호를 잊었어요 · 메일로 로그인 링크 받기</button>
+      </div>
+      <div id="loginMsg"></div>
+    </div>`;
+  }
+};
+
+function quizField(z, i) {
+  z = z || { q: "", choices: ["", "", "", ""], answer: 0, explain: "" };
+  const ch = [0, 1, 2, 3].map(k => z.choices[k] || "");
+  return `<fieldset class="qf"><legend>확인 문제 ${i + 1}</legend>
+    <label>문제</label><input class="q-q" value="${esc(z.q)}" placeholder="문제를 적어 주세요">
+    <label>보기 <small>정답에 동그라미 체크</small></label>
+    ${ch.map((c, k) => `<div class="choice"><input type="radio" name="ans${i}" value="${k}" ${k === z.answer ? "checked" : ""} aria-label="정답 ${k + 1}"><input class="q-c" value="${esc(c)}" placeholder="보기 ${k + 1}"></div>`).join("")}
+    <label>해설 <small>선택</small></label><input class="q-e" value="${esc(z.explain || "")}">
+    <div style="text-align:right;margin-top:8px"><button type="button" class="tools" style="border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px" data-act="rmq">이 문제 빼기</button></div>
+  </fieldset>`;
+}
+
+/* =================================================================
+   공부 시간 기록 시트
+   ================================================================= */
+function openLogSheet(areaId, recordId) {
+  let mins = 30, aid = areaId || "book";
+  const el = document.getElementById("sheet");
+  const draw = () => {
+    el.innerHTML = `<div class="sheet-bg" data-act="closesheet"><div class="sheet">
+      <h3>오늘 공부 시간 기록</h3><div style="font-size:13px;color:var(--muted)">기록하면 +${XP.log}XP · 연속 학습일에 반영돼요</div>
+      <div class="chips" id="areaChips">${AREAS.map(a => `<button class="${a.id === aid ? "on" : ""}" data-sa="${a.id}">${a.name}</button>`).join("")}</div>
+      <div class="chips" id="minChips">${[10, 15, 30, 45, 60, 90].map(m => `<button class="${m === mins ? "on" : ""}" data-sm="${m}">${m}분</button>`).join("")}</div>
+      <button class="cta full" id="saveLog">${area(aid).name} ${mins}분 기록하기</button></div></div>`;
+  };
+  draw();
+  el.onclick = async e => {
+    const sa = e.target.closest("[data-sa]"), sm = e.target.closest("[data-sm]");
+    if (sa) { aid = sa.dataset.sa; draw(); return; }
+    if (sm) { mins = +sm.dataset.sm; draw(); return; }
+    if (e.target.id === "saveLog") {
+      e.target.disabled = true;
+      try {
+        const row = await run(() => Store.addLog({ studied_on: today(), area: aid, minutes: mins, ...(recordId ? { record_id: recordId } : {}) }), `${mins}분 기록했어요 +${XP.log}XP`);
+        S.logs.push(row); await gainXp(XP.log); el.innerHTML = ""; render();
+      } catch (_) { e.target.disabled = false; }
+      return;
+    }
+    if (e.target.classList.contains("sheet-bg")) el.innerHTML = "";
+  };
+}
+
+/* =================================================================
+   이벤트
+   ================================================================= */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act],[data-ans],[data-area],[data-goal],[data-star],[data-check]");
+  if (!t || t.closest("#sheet")) return;
+
+  if (t.dataset.ans !== undefined) return answer(+t.dataset.ans);
+  if (t.dataset.star) { const n = +t.dataset.star, f = t.closest("form"), cur = +f.rating.value; f.rating.value = n === cur ? 0 : n;
+    f.querySelectorAll("[data-star]").forEach(b => b.classList.toggle("on", +b.dataset.star <= +f.rating.value)); return; }
+  if (t.dataset.area !== undefined && t.closest(".seg")) { const p = new URLSearchParams(location.hash.split("?")[1] || ""); t.dataset.area ? p.set("area", t.dataset.area) : p.delete("area"); location.hash = "#/library?" + p; return; }
+  if (t.dataset.goal) return toggleStep(t.dataset.goal, +t.dataset.step);
+  if (t.dataset.check !== undefined) return toggleCheck(+t.dataset.check);
+
+  const act = t.dataset.act;
+  if (act === "next") { S.slide++; render(); }
+  else if (act === "prev") { S.slide = Math.max(0, S.slide - 1); render(); }
+  else if (act === "quiz") { const r = recordById(t.dataset.id); S.session = { cards: r.quiz.map((q, i) => ({ ...q, record: r, index: i })), i: 0, right: 0, answered: null }; location.hash = "#/review"; }
+  else if (act === "nextcard") { S.session.i++; S.session.answered = null; render(); scrollTo(0, 0); }
+  else if (act === "log") openLogSheet(t.dataset.area, t.dataset.id);
+  else if (act === "del") {
+    if (!confirm("이 기록을 지울까요? 복습 기록도 함께 지워져요.")) return;
+    await run(() => Store.deleteRecord(t.dataset.id), "지웠어요");
+    S.records = S.records.filter(r => r.id !== t.dataset.id); S.reviews = S.reviews.filter(v => v.record_id !== t.dataset.id); location.hash = "#/library";
+  }
+  else if (act === "delgoal") {
+    if (!confirm("이 목표를 지울까요?")) return;
+    await run(() => Store.deleteGoal(t.dataset.id), "목표를 지웠어요"); S.goals = S.goals.filter(g => g.id !== t.dataset.id); render();
+  }
+  else if (act === "addq") { const w = document.getElementById("quizWrap"); w.insertAdjacentHTML("beforeend", quizField(null, w.children.length)); w.lastElementChild.querySelector(".q-q").focus(); }
+  else if (act === "rmq") { t.closest(".qf").remove(); document.querySelectorAll(".qf legend").forEach((l, i) => l.textContent = "확인 문제 " + (i + 1)); }
+  else if (act === "samples") { t.disabled = true; await run(() => Store.insertSamples(), "샘플을 넣었어요"); await loadData(); render(); }
+  else if (act === "langpack") { t.disabled = true; const rows = langPackRows(S.records.map(r => r.title)); await run(() => Store.addRecords(rows), `외국어 학습 자료 ${rows.length}개를 넣었어요`); await loadData(); render(); }
+  else if (act === "resetdemo") { if (confirm("체험 데이터를 처음 상태로 되돌릴까요?")) { await Store.insertSamples(); await loadData(); render(); toast("처음 상태로 되돌렸어요"); } }
+  else if (act === "authmode") { const f = document.getElementById("loginForm"); S.loginEmail = f.email.value.trim(); S.authMode = S.authMode === "signup" ? "login" : "signup"; render(); }
+  else if (act === "magic") {
+    const f = document.getElementById("loginForm"), email = f.email.value.trim();
+    if (!f.email.checkValidity() || !email) { toast("위 칸에 이메일을 먼저 적어 주세요"); f.email.focus(); return; }
+    t.disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
+    t.disabled = false;
+    if (error) return toast(authError(error));
+    loginMsg(`<b>${esc(email)}</b>로 로그인 링크를 보냈어요. 링크로 들어온 뒤 <b>성장 탭 → 비밀번호 정하기</b>에서 새 비밀번호를 정하세요.`);
+  }
+  else if (act === "logout") { await sb.auth.signOut(); location.hash = "#/"; location.reload(); }
+});
+
+async function answer(i) {
+  const s = S.session; if (!s || s.answered !== null) return;
+  const c = s.cards[s.i], ok = i === c.answer; s.answered = i;
+  const prev = reviewOf(c.record.id, c.index), step = ok ? Math.min((prev ? prev.step : -1) + 1, INTERVALS.length - 1) : -1;
+  const v = { record_id: c.record.id, card_index: c.index, step, due_on: addDays(ok ? INTERVALS[step] : 1), last_correct: ok, reviewed_at: new Date().toISOString() };
+  S.reviews = S.reviews.filter(x => !(x.record_id === v.record_id && x.card_index === v.card_index)).concat(v);
+  if (ok) { s.right++; gainXp(XP.correct); }
+  render();
+  try { await Store.saveReview(v); } catch (e) { console.error(e); toast("복습 기록을 저장하지 못했어요"); }
+}
+
+async function toggleStep(goalId, i) {
+  const g = S.goals.find(x => x.id === goalId); if (!g) return;
+  const steps = g.steps.map((s, k) => k === i ? { ...s, done: !s.done } : s);
+  const nowDone = steps[i].done;
+  g.steps = steps; render();
+  await run(() => Store.updateGoal(goalId, { steps }), nowDone ? `한 단계 완료! +${XP.goalStep}XP` : null);
+  if (nowDone) { await gainXp(XP.goalStep); render(); }
+}
+
+async function toggleCheck(i) {
+  const id = location.hash.split("/")[2], r = recordById(id); if (!r) return;
+  const checklist = r.checklist.map((c, k) => k === i ? { ...c, done: !c.done } : c);
+  r.checklist = checklist; render();
+  await run(() => Store.updateRecord(id, { checklist }));
+}
+
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button:not([type=button])");
+  if (btn) btn.disabled = true;
+  try {
+    if (f.id === "recForm") await saveRecord(f);
+    else if (f.id === "goalForm") await saveGoal(f);
+    else if (f.id === "nameForm") { const display_name = f.display_name.value.trim(); await run(async () => { const r = await sb.from("profiles").update({ display_name }).eq("user_id", user.id); if (r.error) throw r.error; }, "이름을 저장했어요"); S.profile.display_name = display_name; render(); }
+    else if (f.id === "loginForm") {
+      const email = f.email.value.trim(), password = f.password.value;
+      S.loginEmail = email;
+      if (f.dataset.mode === "signup") {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("User already registered");
+        // 이메일 확인이 꺼져 있으면 바로 로그인(세션 생김) → onAuthStateChange가 화면을 다시 엶
+        if (!data.session) loginMsg(`<b>${esc(email)}</b>로 확인 메일을 보냈어요. 메일의 링크를 한 번 누르면 가입이 끝나요. 그다음부터는 비밀번호로 바로 들어올 수 있어요.`);
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    }
+    else if (f.id === "pwForm") {
+      if (f.pw.value !== f.pw2.value) { toast("두 비밀번호가 서로 달라요"); return; }
+      const { error } = await sb.auth.updateUser({ password: f.pw.value });
+      if (error) throw error;
+      f.reset(); toast("비밀번호를 저장했어요. 다음부터 비밀번호로 로그인하세요.");
+    }
+  } catch (err) {
+    console.error(err);
+    if (f.id === "loginForm" || f.id === "pwForm") toast(authError(err));
+  }
+  finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
+});
+
+function loginMsg(html) { const m = document.getElementById("loginMsg"); if (m) m.innerHTML = `<div class="box" style="color:var(--ink);margin-top:12px">${html}</div>`; }
+// Supabase 오류를 쉬운 말로
+function authError(err) {
+  const m = String((err && err.message) || err);
+  if (/Invalid login credentials/i.test(m)) return "이메일이나 비밀번호가 맞지 않아요. 메일 링크로만 가입했다면 '비밀번호를 잊었어요'로 들어와서 비밀번호를 정해 주세요.";
+  if (/already registered|already been registered/i.test(m)) return "이미 가입된 이메일이에요. 로그인으로 들어와 주세요.";
+  if (/Email not confirmed/i.test(m)) return "아직 메일 확인 전이에요. 가입 확인 메일의 링크를 먼저 눌러 주세요.";
+  if (/at least 6|Password should/i.test(m)) return "비밀번호는 6자 이상으로 정해 주세요.";
+  if (/same as the old|different from the old/i.test(m)) return "지금 비밀번호와 다른 비밀번호로 정해 주세요.";
+  if (/rate limit|too many|security purposes/i.test(m)) return "요청이 너무 많아요. 잠시 뒤에 다시 시도해 주세요.";
+  if (/Signups not allowed|not found|Otp/i.test(m)) return "가입되지 않은 이메일이에요. '처음이에요 · 가입하기'로 시작해 주세요.";
+  return "문제가 생겼어요: " + m;
+}
+
+const lines = s => s.split("\n").map(x => x.trim()).filter(Boolean);
+const commas = s => s.split(",").map(x => x.trim()).filter(Boolean);
+
+async function saveRecord(f) {
+  const quiz = [];
+  for (const fs of f.querySelectorAll(".qf")) {
+    const q = fs.querySelector(".q-q").value.trim(), choices = [...fs.querySelectorAll(".q-c")].map(x => x.value.trim());
+    if (!q && choices.every(c => !c)) continue;
+    const ansEl = fs.querySelector("input[type=radio]:checked"), answerIdx = ansEl ? +ansEl.value : 0;
+    const kept = choices.map((c, k) => ({ c, k })).filter(x => x.c);
+    if (!q || kept.length < 2 || !choices[answerIdx]) { toast("문제마다 질문, 보기 2개 이상, 정답 체크가 필요해요"); fs.scrollIntoView({ behavior: "smooth" }); throw new Error("invalid quiz"); }
+    quiz.push({ q, choices: kept.map(x => x.c), answer: kept.findIndex(x => x.k === answerIdx), explain: fs.querySelector(".q-e").value.trim() });
+  }
+  const data = {
+    area: f.area.value, status: f.status.value, title: f.title.value.trim(), author: f.author.value.trim(), rating: +f.rating.value,
+    memo: f.memo.value.trim(), tags: commas(f.tags.value), summary: lines(f.summary.value), concepts: commas(f.concepts.value),
+    apply_note: f.apply_note.value.trim(), examples: lines(f.examples.value), code: f.code.value.replace(/\s+$/, ""),
+    checklist: lines(f.checklist.value).map(t => ({ t: t.replace(/^[✓✔v]\s*/i, ""), done: /^[✓✔]/.test(t) })),
+    exam_date: f.exam_date.value || null, quiz
+  };
+  if (!data.title) { toast("제목을 적어 주세요"); throw new Error("no title"); }
+  const id = f.dataset.id;
+  if (id) {
+    const old = recordById(id);
+    const row = await run(() => Store.updateRecord(id, data), "저장했어요");
+    // 문제가 바뀌면 그 기록의 복습 상태는 새로 시작
+    if (JSON.stringify(old.quiz) !== JSON.stringify(row.quiz)) S.reviews = S.reviews.filter(v => v.record_id !== id);
+    S.records = S.records.map(r => r.id === id ? row : r);
+    location.hash = "#/note/" + id;
+  } else {
+    const row = await run(() => Store.addRecord(data), `서재에 꽂았어요 +${XP.record}XP`);
+    S.records.unshift(row); await gainXp(XP.record);
+    location.hash = "#/note/" + row.id;
+  }
+}
+
+async function saveGoal(f) {
+  const steps = lines(f.steps.value).map((l, i) => { const m = l.match(/^([^:：]{1,12})[:：]\s*(.+)$/); return m ? { w: m[1].trim(), t: m[2].trim(), done: false } : { w: (i + 1) + "단계", t: l, done: false }; });
+  const g = { title: f.title.value.trim(), area: f.area.value, due_on: f.due_on.value || null, steps };
+  if (!g.title) return;
+  const row = await run(() => Store.addGoal(g), "목표를 만들었어요");
+  S.goals.push(row); render(); scrollTo(0, 0);
+}
+
+let searchTimer;
+document.addEventListener("input", e => {
+  if (e.target.id === "search") {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const p = new URLSearchParams(location.hash.split("?")[1] || ""); e.target.value ? p.set("q", e.target.value) : p.delete("q");
+      history.replaceState(null, "", "#/library?" + p); render();
+      const s = document.getElementById("search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+    }, 200);
+  }
+});
+document.addEventListener("change", e => { if (e.target.id === "areaSel") showAreaFields(e.target.value); });
+function showAreaFields(a) { document.querySelectorAll("[data-only]").forEach(el => el.style.display = el.dataset.only === a ? "block" : "none"); }
+
+/* =================================================================
+   화면 그리기 · 시작
+   ================================================================= */
+const TABS = [["#/", "home", "홈", "home"], ["#/library", "shelf", "서재", "library"], ["#/review", "bolt", "복습", "review"], ["#/goals", "target", "목표", "goals"], ["#/me", "chart", "성장", "me"]];
+
+function render() {
+  const app = document.getElementById("app"), bar = document.getElementById("tabbar");
+  if (!S.ready) return;
+  if (USE_SB && !user) { app.innerHTML = pages.login(); bar.hidden = true; return; }
+  const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  const parts = path.split("/").filter(Boolean), q = new URLSearchParams(qs || "");
+  let name = parts[0] || "home";
+  if (name === "new" || name === "edit") name = "form";
+  if (!pages[name] || name === "login") name = "home";
+  if (name === "note" && parts[1] !== S.lastNote) { S.slide = 0; S.lastNote = parts[1]; }
+  if (name !== "review" && S.session && S.session.answered === null && S.session.i === 0) S.session = null;
+  app.innerHTML = pages[name](q, parts[1]);
+  if (name === "form") showAreaFields(document.getElementById("areaSel").value);
+  const due = todayCards().length, on = name === "note" || name === "form" ? "library" : name;
+  bar.hidden = false;
+  bar.innerHTML = TABS.map(([h, ic, label, k]) => `<a href="${h}" class="${k === "review" ? "mid " : ""}${k === on ? "on" : ""}">${ICONS[ic]}${k === "review" && due ? `<span class="cnt">${due}</span>` : ""}${label}</a>`).join("");
+}
+
+async function loadData() { Object.assign(S, await Store.loadAll()); }
+
+async function start() {
+  if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !window.supabase) console.warn("Supabase 라이브러리를 불러오지 못해 체험 모드로 열었어요.");
+  try {
+    if (USE_SB) {
+      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+      const { data } = await sb.auth.getSession();
+      user = data.session ? data.session.user : null;
+      sb.auth.onAuthStateChange((ev, session) => { const was = user && user.id; user = session ? session.user : null; if ((user && user.id) !== was) location.reload(); });
+      if (user) await loadData();
+    } else {
+      await loadData();
+    }
+  } catch (e) {
+    console.error(e);
+    document.getElementById("app").innerHTML = `<div class="sec"><div class="box" style="margin-top:40px"><b>서재를 열지 못했어요.</b><p style="margin-top:8px">${esc(e.message || e)}</p><p>supabase.sql을 실행했는지, URL·키가 맞는지 확인해 주세요.</p><button class="cta full" onclick="location.reload()">다시 시도</button></div></div>`;
+    return;
+  }
+  S.ready = true;
+  render();
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+start();
+</script>
+</body>
+</html>

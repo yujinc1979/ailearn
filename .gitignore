@@ -1,0 +1,10 @@
+# 미리보기용 로컬 설정 (사이트에는 필요 없음)
+.claude/
+
+# 기획서 원본 (공개 저장소에 올리지 않음)
+*.pdf
+
+# 운영체제 파일
+Thumbs.db
+desktop.ini
+.DS_Store

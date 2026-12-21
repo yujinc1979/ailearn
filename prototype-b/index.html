@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시제품 B · 학습 대시보드 — AI 학습 사이트</title>
+<style>
+  :root { --bg: #f4f6fa; --card: #fff; --ink: #172033; --muted: #66708a; --line: #e3e7ef; --pri: #3b5bfd; --side: #111a2e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Malgun Gothic", sans-serif; font-size: 14px; line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  .layout { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  aside { background: var(--side); color: #c9d1e6; padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .logo { color: #fff; font-weight: 800; font-size: 17px; padding: 0 10px 22px; }
+  .logo span { display: block; font-size: 11px; font-weight: 400; color: #7d88a8; }
+  .side-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; margin-bottom: 2px; }
+  .side-link:hover { background: #1c2742; }
+  .side-link.on { background: var(--pri); color: #fff; }
+  .side-link .cnt { margin-left: auto; background: #ff5d5d; color: #fff; font-size: 11px; padding: 0 7px; border-radius: 99px; }
+  .side-title { font-size: 11px; color: #6c7796; margin: 20px 12px 6px; letter-spacing: .06em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .side-foot { margin-top: auto; font-size: 12px; color: #6c7796; padding: 0 12px; }
+  main { padding: 26px 32px 60px; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .top h1 { font-size: 22px; margin: 0; }
+  .top .date { color: var(--muted); }
+  .top input { margin-left: auto; width: 260px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; }
+  .grid { display: grid; gap: 16px; }
+  .k4 { grid-template-columns: repeat(4, 1fr); }
+  .c2 { grid-template-columns: 2fr 1fr; }
+  .c11 { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+  .card h3 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .card h3 a { margin-left: auto; font-size: 12px; color: var(--pri); font-weight: 400; }
+  .kpi .v { font-size: 28px; font-weight: 800; }
+  .kpi .l { color: var(--muted); font-size: 13px; }
+  .kpi .d { font-size: 12px; color: #1f9d55; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 10px; }
+  .chart .b { flex: 1; background: var(--pri); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; opacity: .85; }
+  .chart .b:hover { opacity: 1; }
+  .chart-x { display: flex; gap: 6px; font-size: 11px; color: var(--muted); }
+  .chart-x span { flex: 1; text-align: center; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr.link:hover td { background: #f7f9ff; cursor: pointer; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, white); color: var(--c); font-weight: 600; }
+  .st, .pill { white-space: nowrap; }
+  .st { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #eef1f7; }
+  .st.done { background: #e2f6ea; color: #1f7a46; }
+  .prog { height: 8px; background: #eceff6; border-radius: 99px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--pri); }
+  .due-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .due-item:last-child { border: 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--pri); color: #fff; padding: 9px 16px; border-radius: 8px; font-family: inherit; font-size: 14px; cursor: pointer; }
+  .btn.sec { background: #eef1f7; color: var(--ink); }
+  .btn.ok { background: #1f9d55; } .btn.no { background: #e5484d; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-family: inherit; }
+  .filters button.on { border-color: var(--pri); color: var(--pri); background: #eef2ff; }
+  .ntabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 18px 0; }
+  .ntabs button { border: 0; background: none; padding: 10px 16px; font-family: inherit; font-size: 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .ntabs button.on { color: var(--pri); border-color: var(--pri); font-weight: 700; }
+  .ai-box { background: linear-gradient(135deg, #eef2ff, #f6f0ff); border: 1px solid #d9e0ff; border-radius: 12px; padding: 18px; }
+  .ai-tag { font-size: 11px; background: var(--pri); color: #fff; padding: 1px 7px; border-radius: 4px; }
+  .chips span { display: inline-block; background: #eef1f7; padding: 3px 10px; border-radius: 6px; margin: 0 6px 6px 0; font-size: 13px; }
+  pre { background: var(--side); color: #dbe3ff; padding: 14px; border-radius: 8px; overflow: auto; font-size: 13px; }
+  .flash { max-width: 620px; margin: 10px auto; perspective: 1200px; }
+  .flash-inner { position: relative; min-height: 300px; transition: transform .5s; transform-style: preserve-3d; }
+  .flash.flip .flash-inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 30px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: 0 10px 30px rgba(23,32,51,.08); }
+  .face.back { transform: rotateY(180deg); background: #f8faff; }
+  .face .qq { font-size: 21px; font-weight: 700; margin: 12px 0; }
+  .face .ans { font-size: 26px; font-weight: 800; color: var(--pri); margin: 8px 0; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .gantt { display: grid; grid-template-columns: 200px 1fr; gap: 10px 16px; align-items: center; }
+  .gantt .track { display: flex; gap: 4px; }
+  .gantt .seg { flex: 1; padding: 8px 10px; border-radius: 6px; background: #eef1f7; font-size: 12px; }
+  .gantt .seg.done { background: var(--c); color: #fff; }
+  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .heat div { aspect-ratio: 1; border-radius: 4px; background: #eceff6; }
+  .donut { width: 160px; height: 160px; border-radius: 50%; margin: 0 auto; position: relative; }
+  .donut::after { content: ""; position: absolute; inset: 30px; background: #fff; border-radius: 50%; }
+  .legend div { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+  .legend b { margin-left: auto; font-weight: 600; }
+  .proto { position: fixed; right: 16px; bottom: 16px; background: var(--pri); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 99px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 12px; }
+    .side-title, .side-foot, .area-link { display: none; }
+    .logo { width: 100%; padding-bottom: 8px; }
+    main { padding: 18px; }
+    .k4 { grid-template-columns: 1fr 1fr; }
+    .c2, .c11 { grid-template-columns: 1fr; }
+    .top input { display: none; }
+    .gantt { grid-template-columns: 1fr; }
+    .hide-m { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="app"></main>
+</div>
+<a class="proto" href="../prototypes.html">시제품 B · 대시보드형 ↩</a>
+
+<script src="../assets/data.js"></script>
+<script>
+const L = LEARN, E = L.esc;
+const pill = id => { const a = L.area(id); return `<span class="pill" style="--c:${a.color}">${a.name}</span>`; };
+let noteTab = "ai", flipped = false;
+
+function side(name, area) {
+  const due = L.dueCards().length;
+  const link = (h, t, on, extra = "") => `<a class="side-link ${on ? "on" : ""}" href="${h}">${t}${extra}</a>`;
+  return `<div class="logo">AI 학습 대시보드<span>읽고, 배우고, 내 것으로</span></div>
+    ${link("#/", "대시보드", name === "home")}
+    ${link("#/library", "학습 보관함", name === "library" && !area || name === "note")}
+    ${link("#/review", "오늘의 복습", name === "review", due ? `<span class="cnt">${due}</span>` : "")}
+    ${link("#/roadmap", "로드맵", name === "roadmap")}
+    ${link("#/stats", "성장 통계", name === "stats")}
+    <div class="side-title">분야</div>
+    ${AREAS.map(a => `<a class="side-link area-link ${area === a.id ? "on" : ""}" href="#/library?area=${a.id}"><span class="dot" style="background:${a.color}"></span>${a.name}<span style="margin-left:auto;font-size:12px;opacity:.6">${ITEMS.filter(i => i.area === a.id).length}</span></a>`).join("")}
+    <div class="side-foot">GitHub Pages · 시제품 B</div>`;
+}
+
+function topbar(title) {
+  return `<div class="top"><h1>${title}</h1><span class="date">${new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" })}</span>
+    <input id="gsearch" placeholder="기록 검색…" value=""></div>`;
+}
+
+function weekChart() {
+  const last = STUDY_LOG.slice(-14), max = Math.max(...last.map(l => l.minutes));
+  return `<div class="chart">${last.map(l => `<div class="b" title="${l.date} · ${l.minutes}분" style="height:${l.minutes / max * 100}%"></div>`).join("")}</div>
+    <div class="chart-x">${last.map(l => `<span>${+l.date.slice(8)}</span>`).join("")}</div>`;
+}
+
+function itemTable(list, compact) {
+  return `<table><tr><th>제목</th><th>분야</th>${compact ? "" : `<th class="hide-m">태그</th>`}<th>상태</th><th class="hide-m">날짜</th></tr>
+    ${list.map(it => `<tr class="link" onclick="location.hash='#/note/${it.id}'"><td><b>${E(it.title)}</b><div style="color:var(--muted);font-size:12px">${E(it.by)}</div></td>
+      <td>${pill(it.area)}</td>${compact ? "" : `<td class="hide-m" style="color:var(--muted)">${it.tags.map(t => "#" + E(t)).join(" ")}</td>`}
+      <td><span class="st ${it.status === "완료" ? "done" : ""}">${it.status}</span></td><td class="hide-m">${it.date.slice(5)}</td></tr>`).join("")}</table>`;
+}
+
+const pages = {
+  home() {
+    const due = L.dueCards(), total = STUDY_LOG.reduce((s, l) => s + l.minutes, 0), week = STUDY_LOG.slice(-7).reduce((s, l) => s + l.minutes, 0);
+    return topbar("안녕하세요, 오늘의 학습 현황이에요") + `
+      <div class="grid k4">
+        <div class="card kpi"><div class="l">오늘 복습할 카드</div><div class="v">${due.length}장</div><div class="d">약 ${due.length * 1}분 소요</div></div>
+        <div class="card kpi"><div class="l">연속 학습</div><div class="v">${L.streak()}일</div><div class="d">최근 35일 중 ${STUDY_LOG.filter(l => l.minutes).length}일</div></div>
+        <div class="card kpi"><div class="l">이번 주 학습</div><div class="v">${Math.floor(week / 60)}h ${week % 60}m</div><div class="d">누적 ${Math.round(total / 60)}시간</div></div>
+        <div class="card kpi"><div class="l">기록한 배움</div><div class="v">${ITEMS.length}개</div><div class="d">${new Set(ITEMS.map(i => i.area)).size}개 분야</div></div>
+      </div>
+      <div class="grid c2" style="margin-top:16px">
+        <div class="card"><h3>최근 2주 학습 시간(분)<a href="#/stats">통계 보기 →</a></h3>${weekChart()}</div>
+        <div class="card"><h3>오늘의 복습<a href="#/review">시작 →</a></h3>
+          ${due.slice(0, 5).map(c => `<div class="due-item">${pill(c.item.area)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(c.q)}</span></div>`).join("") || "<p>오늘 복습 완료!</p>"}
+        </div>
+      </div>
+      <div class="grid c2" style="margin-top:16px">
+        <div class="card"><h3>최근 기록<a href="#/library">전체 보기 →</a></h3>${itemTable([...ITEMS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5), true)}</div>
+        <div class="card"><h3>목표 진행률<a href="#/roadmap">로드맵 →</a></h3>
+          ${GOALS.map(g => `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><span>${E(g.title)}</span><b>${L.goalPct(g)}%</b></div>
+            <div class="prog"><i style="width:${L.goalPct(g)}%;background:${L.area(g.area).color}"></i></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">D-${L.ddays(g.due)}</div></div>`).join("")}
+        </div>
+      </div>`;
+  },
+  library(q) {
+    const area = q.get("area") || "", st = q.get("st") || "", text = (q.get("q") || "").toLowerCase();
+    const list = ITEMS.filter(it => (!area || it.area === area) && (!st || it.status === st) && (!text || (it.title + it.tags.join() + it.memo).toLowerCase().includes(text)));
+    const f = (key, val, label, cur) => { const p = new URLSearchParams(q); val ? p.set(key, val) : p.delete(key); return `<button class="${cur === val ? "on" : ""}" onclick="location.hash='#/library?${p}'">${label}</button>`; };
+    return topbar(area ? L.area(area).name : "학습 보관함") + `
+      <div class="filters">${f("area", "", "전체 분야", area)}${AREAS.map(a => f("area", a.id, a.name, area)).join("")}</div>
+      <div class="filters">${f("st", "", "모든 상태", st)}${["읽는 중", "진행 중", "완료"].map(s => f("st", s, s, st)).join("")}</div>
+      <div class="card">${list.length ? itemTable(list) : "<p>조건에 맞는 기록이 없어요.</p>"}</div>
+      <button class="btn" style="margin-top:14px" onclick="alert('시제품: 실제 사이트에서는 notes 폴더에 새 기록 파일을 만들고, Claude Code가 요약·문제를 채워 줘요.')">+ 새 기록</button>`;
+  },
+  note(q, id) {
+    const it = L.item(id); if (!it) return "<p>기록을 찾을 수 없어요.</p>";
+    const tabs = [["ai", "AI 정리"], ["memo", "나의 기록"], ["quiz", `확인 문제 ${it.quiz.length}`]];
+    let body = "";
+    if (noteTab === "ai") body = `<div class="ai-box"><span class="ai-tag">AI</span> <b>3줄 요약</b><ol>${it.summary.map(s => `<li>${E(s)}</li>`).join("")}</ol>
+        <b>핵심 개념</b><div class="chips" style="margin:8px 0 12px">${it.concepts.map(c => `<span>${E(c)}</span>`).join("")}</div>
+        <b>적용할 점</b><p style="margin:6px 0 0">${E(it.apply)}</p></div>`;
+    if (noteTab === "memo") body = `<div class="card"><p style="font-size:15px;margin-top:0">${E(it.memo)}</p>
+        ${it.examples ? `<b>예문</b><ul>${it.examples.map(x => `<li>${E(x)}</li>`).join("")}</ul>` : ""}
+        ${it.code ? `<b>실습 코드</b><pre>${E(it.code)}</pre>` : ""}
+        ${it.checklist ? `<b>체크리스트</b><ul>${it.checklist.map(c => `<li>${c.done ? "✅" : "⬜"} ${E(c.t)}</li>`).join("")}</ul>` : ""}
+        <div class="chips">${it.tags.map(t => `<span>#${E(t)}</span>`).join("")}</div></div>`;
+    if (noteTab === "quiz") body = it.quiz.map(z => `<div class="card" style="margin-bottom:10px"><b>Q. ${E(z.q)}</b>
+        <ol style="margin:8px 0">${z.choices.map((c, i) => `<li ${i === z.answer ? 'style="color:#1f9d55;font-weight:700"' : ""}>${E(c)}</li>`).join("")}</ol>
+        <div style="color:var(--muted)">${E(z.explain)}</div></div>`).join("");
+    return topbar(E(it.title)) + `
+      <div class="card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${pill(it.area)}<span>${E(it.by)}</span>
+        <span class="st ${it.status === "완료" ? "done" : ""}">${it.status}</span><span style="color:var(--muted)">${it.date}</span>
+        ${it.rating ? `<span style="color:#f5a524">${"★".repeat(it.rating)}</span>` : ""}
+        ${it.dday ? `<span class="st" style="background:#fff1e6;color:#bc4c00">시험 D-${L.ddays(it.dday)}</span>` : ""}
+        <a class="btn sec" style="margin-left:auto" href="#/review?area=${it.area}">이 분야 복습</a></div>
+      <div class="ntabs">${tabs.map(([k, t]) => `<button class="${noteTab === k ? "on" : ""}" onclick="noteTab='${k}';render()">${t}</button>`).join("")}</div>
+      ${body}`;
+  },
+  review(q) {
+    const area = q.get("area") || "", cards = L.dueCards(area);
+    if (!cards.length) return topbar("오늘의 복습") + `<div class="card" style="text-align:center;padding:50px"><div style="font-size:40px">🎉</div><h2>오늘 복습 완료!</h2>
+      <p style="color:var(--muted)">맞힌 카드는 ${L.INTERVALS.join("일 → ")}일 뒤 다시 나와요.</p><button class="btn sec" onclick="LEARN.reset();render()">복습 기록 초기화(시제품용)</button></div>`;
+    const c = cards[0];
+    return topbar("오늘의 복습") + `
+      <div class="filters">${[{ id: "", name: "전체" }, ...AREAS].map(a => `<button class="${a.id === area ? "on" : ""}" onclick="flipped=false;location.hash='#/review${a.id ? "?area=" + a.id : ""}'">${a.name} ${L.dueCards(a.id).length}</button>`).join("")}</div>
+      <div class="flash ${flipped ? "flip" : ""}"><div class="flash-inner">
+        <div class="face">${pill(c.item.area)}<div class="qq">${E(c.q)}</div><div style="color:var(--muted)">${c.choices.map(E).join(" · ")}</div>
+          <div class="actions"><button class="btn" onclick="flipped=true;render()">정답 보기</button></div></div>
+        <div class="face back"><div style="color:var(--muted)">정답</div><div class="ans">${E(c.choices[c.answer])}</div><div>${E(c.explain)}</div>
+          <div class="actions"><button class="btn no" onclick="gradeB('${c.cid}',false)">몰랐어요 · 내일</button><button class="btn ok" onclick="gradeB('${c.cid}',true)">알았어요 · 간격 늘리기</button></div></div>
+      </div></div>
+      <p style="text-align:center;color:var(--muted)">남은 카드 ${cards.length}장 · ${E(c.item.title)}</p>`;
+  },
+  roadmap() {
+    return topbar("로드맵") + `<div class="card"><div class="gantt">${GOALS.map(g => {
+      const a = L.area(g.area);
+      return `<div><b>${E(g.title)}</b><div style="font-size:12px;color:var(--muted)">${a.name} · D-${L.ddays(g.due)} · ${L.goalPct(g)}%</div></div>
+        <div class="track">${g.weeks.map(w => `<div class="seg ${w.done ? "done" : ""}" style="--c:${a.color}"><b>${w.w}</b><br>${E(w.t)}</div>`).join("")}</div>`; }).join("")}</div></div>
+      <div class="card ai-box" style="margin-top:16px"><span class="ai-tag">AI</span> <b>새 목표 계획 만들기</b>
+        <p style="margin:8px 0">“8주 안에 정보처리기사 실기 준비” 처럼 적으면, Claude Code가 주차별 계획 파일을 만들어 여기에 표시해요.</p>
+        <button class="btn" onclick="alert('시제품: 계획 생성은 Claude Code에서 미리 만들어 저장하는 방식이에요.')">목표 입력</button></div>`;
+  },
+  stats() {
+    const m = L.minutesByArea(), tot = Object.values(m).reduce((a, b) => a + b, 0);
+    let acc = 0; const stops = AREAS.map(a => { const s = acc; acc += m[a.id] / tot * 100; return `${a.color} ${s}% ${acc}%`; }).join(",");
+    return topbar("성장 통계") + `
+      <div class="grid c11">
+        <div class="card"><h3>분야별 학습 비율</h3><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+          <div class="donut" style="background:conic-gradient(${stops})"></div>
+          <div class="legend" style="flex:1;min-width:160px">${AREAS.map(a => `<div><span class="dot" style="background:${a.color}"></span>${a.name}<b>${Math.round(m[a.id] / tot * 100)}%</b></div>`).join("")}</div></div></div>
+        <div class="card"><h3>학습 잔디 (35일)</h3><div class="heat">${STUDY_LOG.map(l => `<div title="${l.date} ${l.minutes}분" style="${l.minutes ? `background:rgba(59,91,253,${0.2 + l.minutes / 75})` : ""}"></div>`).join("")}</div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>최근 2주 학습 시간(분)</h3>${weekChart()}</div>`;
+  }
+};
+
+function gradeB(cid, ok) { L.grade(cid, ok); flipped = false; render(); }
+
+document.addEventListener("keydown", e => {
+  if (e.target.id === "gsearch" && e.key === "Enter") location.hash = "#/library?q=" + encodeURIComponent(e.target.value);
+});
+
+let lastId = null;
+function render() {
+  const [path, qs] = (location.hash.slice(1) || "/").split("?");
+  const parts = path.split("/").filter(Boolean), q = new URLSearchParams(qs || "");
+  const name = parts[0] || "home";
+  if (name === "note" && parts[1] !== lastId) { noteTab = "ai"; lastId = parts[1]; }
+  document.getElementById("side").innerHTML = side(name, name === "library" ? q.get("area") : "");
+  document.getElementById("app").innerHTML = (pages[name] || pages.home)(q, parts[1]);
+}
+addEventListener("hashchange", () => { flipped = false; render(); scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
