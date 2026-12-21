@@ -182,6 +182,8 @@
   .login input[type=password] { width: 100%; padding: 14px; border-radius: 14px; border: 0; margin-bottom: 10px; background: #fbf4e6; }
   .login-links { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
   .login-links button { background: none; border: 0; color: #fbf4e6; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .92; padding: 4px; }
+  .login .demo-btn { margin-top: 18px; background: transparent; color: #fbf4e6; border: 1.5px solid rgba(251,244,230,.8); }
+  .login p.demo-hint { margin: 8px 0 0; font-size: 12.5px; text-align: center; opacity: .8; }
   .loading { min-height: 70vh; display: grid; place-items: center; color: var(--muted); }
   @media (min-width: 520px) { .phone { margin-top: 0; } }
 </style>
@@ -697,7 +699,10 @@ function sampleLogs() {
    저장소: Supabase 또는 체험 모드(localStorage) — 같은 함수 이름
    ================================================================= */
 const CFG = window.APP_CONFIG || {};
-const USE_SB = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+const SB_READY = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+// 로그인 화면의 "로그인 없이 체험하기"를 누르면 이 브라우저에서만 체험 모드로 열림
+const DEMO = localStorage.getItem("ailearn-demo") === "1";
+const USE_SB = SB_READY && !DEMO;
 let sb = null, user = null;
 
 const LocalStore = {
@@ -821,7 +826,9 @@ const ICONS = {
 const icon = (aid, extra = "") => { const a = area(aid); return `<span class="ic" style="--c:${a.color}${extra}">${esc(a.icon)}</span>`; };
 const head = (title, back) => `<div class="head">${back ? `<a class="back" href="${back}" aria-label="뒤로">‹</a>` : ""}<h1>${title}</h1>
   <div class="badge"><span title="연속 학습">🔥 ${streak()}</span><span>Lv.${level()} · ${S.profile.xp || 0}XP</span></div></div>`;
-const demoNote = () => USE_SB ? "" : `<div class="demo">체험 모드 · 이 브라우저에만 저장돼요. <a href="#/me">Supabase 연결 방법</a></div>`;
+const demoNote = () => USE_SB ? "" : (SB_READY
+  ? `<div class="demo">체험 모드 · 이 브라우저에만 저장돼요. <a href="#/" data-act="exitdemo">로그인하기</a></div>`
+  : `<div class="demo">체험 모드 · 이 브라우저에만 저장돼요. <a href="#/me">Supabase 연결 방법</a></div>`);
 
 // 아직 서재에 없는 외국어 학습 자료가 있으면 "넣기" 안내
 function langPackBox(areaFilter, always) {
@@ -978,7 +985,9 @@ const pages = {
           </form></div>
           ${langPackBox("lang", true)}<div class="box"><div class="row2">${S.records.length ? "" : `<button class="cta line" data-act="samples">샘플 넣기</button>`}<button class="cta line" data-act="logout">로그아웃</button></div></div>`
         : `<div class="box"><p><b>지금은 체험 모드예요.</b> 기록이 이 브라우저에만 저장돼요.</p>
-          <p>Supabase에 저장하려면 index.html 맨 위 <code>APP_CONFIG</code>에 Project URL과 anon key를 넣고, supabase.sql을 실행하세요. 그러면 이메일로 로그인해 휴대폰·PC 어디서나 같은 서재를 볼 수 있어요.</p>
+          ${SB_READY ? `<p>로그인하면 기록이 내 계정에 저장돼서 휴대폰·PC 어디서나 같은 서재를 볼 수 있어요.</p>
+          <button class="cta full" style="margin-bottom:8px" data-act="exitdemo">체험 끝내고 로그인하기</button>`
+          : `<p>Supabase에 저장하려면 index.html 맨 위 <code>APP_CONFIG</code>에 Project URL과 anon key를 넣고, supabase.sql을 실행하세요. 그러면 이메일로 로그인해 휴대폰·PC 어디서나 같은 서재를 볼 수 있어요.</p>`}
           <button class="cta line" data-act="resetdemo">체험 데이터 처음으로 되돌리기</button></div>`}
     </div>`;
   },
@@ -1027,6 +1036,8 @@ const pages = {
         <button type="button" data-act="authmode">${signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 가입하기"}</button>
         <button type="button" data-act="magic">비밀번호를 잊었어요 · 메일로 로그인 링크 받기</button>
       </div>
+      <button type="button" class="cta full demo-btn" data-act="demo">로그인 없이 체험하기</button>
+      <p class="demo-hint">샘플 서재로 열리고, 기록은 이 브라우저에만 저장돼요.</p>
       <div id="loginMsg"></div>
     </div>`;
   }
@@ -1118,6 +1129,8 @@ document.addEventListener("click", async e => {
     if (error) return toast(authError(error));
     loginMsg(`<b>${esc(email)}</b>로 로그인 링크를 보냈어요. 링크로 들어온 뒤 <b>성장 탭 → 비밀번호 정하기</b>에서 새 비밀번호를 정하세요.`);
   }
+  else if (act === "demo") { localStorage.setItem("ailearn-demo", "1"); location.hash = "#/"; location.reload(); }
+  else if (act === "exitdemo") { e.preventDefault(); localStorage.removeItem("ailearn-demo"); location.hash = "#/"; location.reload(); }
   else if (act === "logout") { await sb.auth.signOut(); location.hash = "#/"; location.reload(); }
 });
 
